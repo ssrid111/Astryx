@@ -19,7 +19,7 @@ public sealed class AstryxMainMenuView : IDisposable
     public bool IsModalOpen => !modal.ClassListContains("hidden");
 
     public AstryxMainMenuView(VisualElement root, Action start, Action quit,
-        Action<float> volumeChanged, float initialVolume)
+        Action<float> volumeChanged, float initialVolume, Action startLevelTwo = null, bool initialReducedMotion = false, Action<bool> motionChanged = null)
     {
         this.root = root;
         this.start = start;
@@ -28,8 +28,11 @@ public sealed class AstryxMainMenuView : IDisposable
         home = root.Q("home");
         modal = root.Q("modal");
         pages = new[] { root.Q("controls-content"), root.Q("settings-content"),
-            root.Q("credits-content"), root.Q("quit-content") };
+            root.Q("credits-content"), root.Q("quit-content"), root.Q("missions-content") };
         Bind("start-mission", () => this.start?.Invoke());
+        Bind("level-select", () => Open(4, "Choose your level", "level-select"));
+        Bind("mission-one", () => this.start?.Invoke());
+        Bind("mission-two", () => startLevelTwo?.Invoke());
         Bind("how-to-play", () => Open(0, "How to play", "how-to-play"));
         Bind("settings", () => Open(1, "Settings", "settings"));
         Bind("credits", () => Open(2, "The crew behind Astryx", "credits"));
@@ -43,8 +46,11 @@ public sealed class AstryxMainMenuView : IDisposable
             UpdateVolumeLabel(evt.newValue);
             this.volumeChanged?.Invoke(evt.newValue / 100f);
         });
+        reducedMotion = initialReducedMotion;
+        root.Q<Toggle>("reduce-motion").SetValueWithoutNotify(reducedMotion);
         root.Q<Toggle>("reduce-motion").RegisterValueChangedCallback(evt => {
             reducedMotion = evt.newValue;
+            motionChanged?.Invoke(reducedMotion);
             if (reducedMotion) root.Q("astronaut-art").style.translate = new Translate(0, 0, 0);
         });
         root.RegisterCallback<KeyDownEvent>(OnKeyDown);
@@ -63,7 +69,13 @@ public sealed class AstryxMainMenuView : IDisposable
         root.Q("astronaut-art").style.translate = new Translate(0, Mathf.Sin(phase) * 7f, 0);
     }
     void OnGeometryChanged(GeometryChangedEvent evt) =>
-        root.Q("main-menu").EnableInClassList("compact", root.resolvedStyle.width < 1400);
+        UpdateLayout();
+    void UpdateLayout()
+    {
+        var menu = root.Q("main-menu");
+        menu.EnableInClassList("compact", root.resolvedStyle.width < 1400);
+        menu.EnableInClassList("narrow", root.resolvedStyle.width < 1200);
+    }
     void OnKeyDown(KeyDownEvent evt)
     {
         if (evt.keyCode != KeyCode.Escape || !IsModalOpen) return;
@@ -84,6 +96,7 @@ public sealed class AstryxMainMenuView : IDisposable
         home.SetEnabled(false);
         root.Q<ScrollView>("modal-scroll").scrollOffset = Vector2.zero;
         if (page == 1) root.Q<Slider>("volume").Focus();
+        else if (page == 4) root.Q<Button>("mission-one").Focus();
         else root.Q<Button>("back").Focus();
     }
     public void Back()
@@ -102,7 +115,11 @@ public sealed class AstryxMainMenuView : IDisposable
     public void SetStarting(bool starting)
     {
         root.Q<Button>("start-mission").SetEnabled(!starting);
-        root.Q<Button>("start-mission").text = starting ? "LAUNCHING…" : "START MISSION    →";
+        root.Q<Button>("level-select").SetEnabled(!starting);
+        root.Q<Button>("back").SetEnabled(!starting);
+        root.Q<Button>("mission-one").SetEnabled(!starting);
+        root.Q<Button>("mission-two").SetEnabled(!starting);
+        root.Q<Button>("start-mission").text = starting ? "LAUNCHING…" : "START GAME    →";
     }
     public void Dispose()
     {

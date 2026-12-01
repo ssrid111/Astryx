@@ -66,3 +66,53 @@
 .compact .portrait-disc { width: 330px; height: 330px; }
 .compact .astronaut-art { width: 245px; height: 300px; }
 .compact .home { padding: 0 50px; }
+
+/* Whole-game front page: shared room artwork and restrained ship-console colors. */
+.menu-root { background-color: #11102F; color: #F6F0DF; }
+.space-art { background-image: url('../../../Sprites/Backgrounds/SpaceBackground.png'); -unity-background-scale-mode: scale-and-crop; }
+.planet, .orbit, .star { display: none; }
+.top-bar { background-color: rgba(12,14,33,0.55); padding: 25px 64px; }
+.chapter { background-color: rgba(110,226,190,0.12); color: #91E5C6; border-width: 1px; border-color: #487D80; border-radius: 8px; }
+.home { background-color: rgba(12,14,33,0.48); }
+.menu-column { max-width: 580px; }
+.menu-root .wordmark { font-size: 108px; letter-spacing: 10px; -unity-text-outline-width: 0; }
+.menu-root .tagline { color: #BDBDDE; font-size: 23px; margin-bottom: 25px; }
+.menu-card { background-color: rgba(19,26,48,0.96); border-color: #487D80; border-width: 1px; border-radius: 18px; padding: 22px 28px; }
+.menu-root .card-eyebrow { color: #91E5C6; letter-spacing: 2px; font-size: 13px; margin-bottom: 12px; }
+.menu-root Button { background-color: #232B49; color: #F6F0DF; border-width: 1px; border-color: #515A7D; border-radius: 8px; min-height: 50px; font-size: 21px; padding: 9px 20px; }
+.menu-root Button:hover { background-color: #354265; border-color: #91E5C6; }
+.menu-root Button:active { background-color: #435779; }
+.menu-root Button:focus { background-color: #354265; color: #FFF5DA; border-color: #FFDB87; border-width: 3px; }
+.menu-root Button.primary { background-color: #91E5C6; color: #122D32; border-color: #91E5C6; }
+.menu-root Button.primary:hover { background-color: #B9F7DE; }
+.menu-root Button.primary:focus { background-color: #B9F7DE; color: #122D32; border-color: #FFDB87; }
+.menu-root Button:disabled { background-color: #485165; color: #C3C7D1; border-color: #657080; }
+.adventure-column { height: 570px; margin-left: 70px; }
+.mission-sticker { background-color: rgba(19,26,48,0.95); border-color: #487D80; border-width: 1px; border-radius: 12px; rotate: 0deg; padding: 16px 24px; margin-bottom: 22px; align-self: center; }
+.menu-root .sticker-kicker { color: #91E5C6; font-size: 13px; letter-spacing: 2px; }
+.menu-root .sticker-title { color: #F6F0DF; font-size: 24px; margin-top: 5px; }
+.portrait-disc { background-color: rgba(70,91,126,0.32); border-color: #487D80; border-width: 2px; }
+.astronaut-art { background-image: url('../../../Sprites/Characters/PlayerStand.png'); rotate: 0deg; width: 260px; height: 310px; }
+.alien-art, .spark { display: none; }
+.mission-caption Label { color: #C7D5E5; font-size: 19px; }
+.footer { background-color: #11192E; border-top-width: 1px; border-top-color: #35465E; padding: 18px 64px; }
+.footer Label { color: #B8C6D9; }
+.modal-backdrop { background-color: rgba(7,10,24,0.9); }
+.modal-card { background-color: #182139; border-color: #487D80; border-width: 1px; border-radius: 18px; padding: 30px 38px; }
+.menu-root .modal-title { color: #F6F0DF; font-size: 35px; }
+.modal-scroll .section-title { color: #91E5C6; }
+.modal-scroll .control-line { background-color: #26314E; }
+.modal-scroll .note { color: #B8C6D9; }
+.menu-root Slider .unity-base-field__label, .menu-root Toggle .unity-base-field__label { color: #F6F0DF; }
+.menu-root Slider .unity-base-slider__tracker { background-color: #465774; }
+.menu-root Slider .unity-base-slider__dragger { background-color: #91E5C6; }
+.menu-root .status { color: #FFDB87; }
+.menu-root .home-status { background-color: #182139; color: #FFDB87; }
+.compact .wordmark { font-size: 82px; }
+.compact .adventure-column { margin-left: 36px; }
+.narrow .adventure-column { display: none; }
+.narrow .menu-column { width: 100%; max-width: 580px; }
+.narrow .home { padding: 20px 40px; }
+.narrow .wordmark { font-size: 68px; }
+.narrow .top-bar, .narrow .footer { padding-left: 32px; padding-right: 32px; }
+.narrow .footer { flex-direction: column; align-items: flex-start; }
