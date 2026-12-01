@@ -112,7 +112,7 @@ public class FateSaveSystem : MonoBehaviour
         FateSaveData data = Capture();
         try
         {
-            Validate(data);
+            FateSaveSystem.Validate(data);
             Directory.CreateDirectory(Application.persistentDataPath);
             string temporaryPath = SavePath + ".tmp";
             File.WriteAllText(temporaryPath, JsonUtility.ToJson(data, true));
@@ -138,7 +138,7 @@ public class FateSaveSystem : MonoBehaviour
             }
 
             FateSaveData data = JsonUtility.FromJson<FateSaveData>(File.ReadAllText(SavePath));
-            Validate(data);   // nothing in the scene changes unless the whole file is valid
+            FateSaveSystem.Validate(data);   // nothing in the scene changes unless the whole file is valid
             if (data.sceneName != SceneManager.GetActiveScene().name)
                 throw new ArgumentException("This save belongs to another scene.");
 

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 // =============================================================================
-// AlyssaFateSaveSystem
+// FateSaveSystemDemo
 // Author: Hamitha Viyyapu
 //
 // Saves and loads the Fate / survival side of the game, which the demo save
@@ -19,15 +19,15 @@ using UnityEngine.SceneManagement;
 // Uses the same keys as SaveManager (F5 save / F9 load), so one key press saves
 // both files. Written to its own JSON file so the two saves stay independent.
 // =============================================================================
-public class AlyssaFateSaveSystem : MonoBehaviour
+public class FateSaveSystemDemo : MonoBehaviour
 {
     public const int CurrentVersion = FateSaveSystem.CurrentVersion;
 
-    [SerializeField] private AlyssaFateEffectController   fate;
+    [SerializeField] private FateEffectControllerDemo   fate;
     [SerializeField] private PuzzleTimer            puzzleTimer;
     [SerializeField] private InventorySystem        inventory;
-    [SerializeField] private AlyssaRoomProgressController room;
-    [SerializeField] private AlyssaOxygenCanister[]       canisters = new AlyssaOxygenCanister[0];
+    [SerializeField] private RoomProgressControllerDemo room;
+    [SerializeField] private OxygenCanisterDemo[]       canisters = new OxygenCanisterDemo[0];
 
     public string SavePath => Path.Combine(Application.persistentDataPath, "astryx-fate-save.json");
 

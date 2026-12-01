@@ -275,7 +275,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa3897ad2add84588b3874fd943e5454, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OxygenCanister
+  m_EditorClassIdentifier: Assembly-CSharp::OxygenCanisterDemo
   player: {fileID: 826803043}
   inventory: {fileID: 428123869}
   fate: {fileID: 428123868}
@@ -395,7 +395,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: efe5c361cd69d3346b02e87e517dc193, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AstryxDemo
+  m_EditorClassIdentifier: Assembly-CSharp::AstryxUIDemo
   playerInventory: {fileID: 0}
   inventorySystem: {fileID: 0}
   repairPanel: {fileID: 0}
@@ -414,7 +414,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a1786406278ad49bc92001dad5a6ea0f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FateEffectController
+  m_EditorClassIdentifier: Assembly-CSharp::FateEffectControllerDemo
   ui: {fileID: 428123867}
   puzzleTimer: {fileID: 428123870}
   inventory: {fileID: 428123869}
@@ -470,7 +470,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a440ed377f8742d196aff7bdd9b8f43, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ObjectiveHint
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectiveHintDemo
   fate: {fileID: 428123868}
   cable: {fileID: 569832677}
   panel: {fileID: 1322806454}
@@ -489,7 +489,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 46bb1e4a77198481b869f57e97b5a25e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoomProgressController
+  m_EditorClassIdentifier: Assembly-CSharp::RoomProgressControllerDemo
   fate: {fileID: 428123868}
   puzzleTimer: {fileID: 428123870}
   alien: {fileID: 2034593885}
@@ -557,7 +557,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0e008f403170b42cbb4d309a561843c0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FateSaveSystem
+  m_EditorClassIdentifier: Assembly-CSharp::FateSaveSystemDemo
   fate: {fileID: 428123868}
   puzzleTimer: {fileID: 428123870}
   inventory: {fileID: 428123869}
@@ -774,7 +774,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: da2b9d722c3b843448a7b6e6463199de, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BlobAlienController
+  m_EditorClassIdentifier: Assembly-CSharp::BlobAlienControllerDemo
   player: {fileID: 826803043}
   fate: {fileID: 428123868}
   ui: {fileID: 428123867}

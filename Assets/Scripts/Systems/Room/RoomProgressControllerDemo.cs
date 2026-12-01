@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // =============================================================================
-// AlyssaRoomProgressController
+// RoomProgressControllerDemo
 // Author: Hamitha Viyyapu
 //
 // Connects the Fate systems to the room's repair flow:
@@ -10,11 +10,11 @@ using UnityEngine;
 //     Fate modifiers clear (ClearEffects) and life support gives back some
 //     oxygen.
 // =============================================================================
-public class AlyssaRoomProgressController : MonoBehaviour
+public class RoomProgressControllerDemo : MonoBehaviour
 {
-    [SerializeField] private AlyssaFateEffectController fate;
+    [SerializeField] private FateEffectControllerDemo fate;
     [SerializeField] private PuzzleTimer          puzzleTimer;
-    [SerializeField] private AlyssaBlobAlienController  alien;
+    [SerializeField] private BlobAlienControllerDemo  alien;
     [SerializeField] private RepairPanel          repairPanel;
 
     [SerializeField] private float powerRestoredOxygenBonus = 15f;

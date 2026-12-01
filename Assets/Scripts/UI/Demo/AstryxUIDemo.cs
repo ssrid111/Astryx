@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(UIDocument))]
-public class AstryxDemo : MonoBehaviour
+public class AstryxUIDemo : MonoBehaviour
 {
     // UI demonstration only. World collection, oxygen timing and fate effects belong to game systems.
     public event Action<string> FateSelected;
@@ -22,7 +22,7 @@ public class AstryxDemo : MonoBehaviour
     [SerializeField] RepairPanel repairPanel;
     [SerializeField] ExitDoor exitDoor;
     [SerializeField] PuzzleTimer puzzleTimer;
-    [SerializeField] FateEffectController fateEffects;
+    [SerializeField] FateEffectControllerDemo fateEffects;
     [SerializeField] SaveManager saveManager;
     bool backendConnected, roomConnected, completedShown, failureShown;
     float nextRefresh;
@@ -37,7 +37,7 @@ public class AstryxDemo : MonoBehaviour
     readonly int[] turns = new int[9];
     readonly string[] glyphs = { "┗", "┏", "┓", "┛" };
     readonly string[] outcomes = { "IMMUNITY", "EXTRA TIME", "HINT", "NEW TOOL", "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", "HAZARD" };
-    // Presentation text mirrors FateEffectController. Outcome selection and effect application stay unchanged.
+    // Presentation text mirrors FateEffectControllerDemo. Outcome selection and effect application stay unchanged.
     readonly string[] details = {
         "Immunity is available to shield the next wrong puzzle input.",
         "Add 30 seconds to the puzzle timer. Oxygen is unchanged.",
@@ -99,7 +99,7 @@ public class AstryxDemo : MonoBehaviour
         if (repairPanel == null) repairPanel = FindInScene<RepairPanel>();
         if (exitDoor == null) exitDoor = FindInScene<ExitDoor>();
         if (puzzleTimer == null) puzzleTimer = FindInScene<PuzzleTimer>();
-        if (fateEffects == null) fateEffects = FindInScene<FateEffectController>();
+        if (fateEffects == null) fateEffects = FindInScene<FateEffectControllerDemo>();
         if (saveManager == null) saveManager = FindInScene<SaveManager>();
         roomConnected = playerInventory != null || repairPanel != null || exitDoor != null;
         backendConnected = roomConnected || inventorySystem != null || puzzleTimer != null || fateEffects != null;
@@ -175,7 +175,7 @@ public class AstryxDemo : MonoBehaviour
     {
         if (!backendConnected) return;
         root.Q<Label>("backend-banner").text = Time.unscaledTime < noticeUntil ? noticeText : controlHint;
-        // FateEffectController adds its original timer label at the document root.
+        // FateEffectControllerDemo adds its original timer label at the document root.
         // Keep that presentation hidden because this UI owns the combined timer/modifier HUD.
         foreach (var child in root.Children())
             if (child is Label legacy && string.IsNullOrEmpty(legacy.name) && legacy.text.StartsWith("PUZZLE  "))

@@ -1,11 +1,11 @@
 # Dark blob alien warning UI
 
-The main `Astryx.uxml` includes `BlobThreat.uxml` as a reusable template. `AstryxDemo` binds a `BlobThreatUI` component on the existing HUD object at runtime; no scene asset edit or second UI Document is required. Warnings hide when any Astryx menu opens and restore their current state when gameplay resumes. The clear state is hidden by default.
+The main `Astryx.uxml` includes `BlobThreat.uxml` as a reusable template. `AstryxUIDemo` binds a `BlobThreatUI` component on the existing HUD object at runtime; no scene asset edit or second UI Document is required. Warnings hide when any Astryx menu opens and restore their current state when gameplay resumes. The clear state is hidden by default.
 
 The enemy backend supplies its actual state:
 
 ```csharp
-// Existing AstryxDemo reference:
+// Existing AstryxUIDemo reference:
 ui.SetAlienThreat(BlobThreatUI.ThreatState.Nearby);
 ui.SetAlienThreat(BlobThreatUI.ThreatState.Following, Vector2.left, true);
 ui.SetAlienThreat(BlobThreatUI.ThreatState.Danger);

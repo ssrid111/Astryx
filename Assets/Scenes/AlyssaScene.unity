@@ -275,7 +275,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 71fb8c0151ea4de8b6b0153739f1fe78, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlyssaOxygenCanister
+  m_EditorClassIdentifier: Assembly-CSharp::OxygenCanister
   player: {fileID: 826803043}
   inventory: {fileID: 428123869}
   itemName: O2 Canister
@@ -391,7 +391,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 26840e8028bc46cc8490f91a40e54a57, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlyssaSceneUI
+  m_EditorClassIdentifier: Assembly-CSharp::AstryxUI
   playerInventory: {fileID: 826803043}
   inventory: {fileID: 428123869}
   repairPanel: {fileID: 1322806454}
@@ -462,7 +462,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba91c5e087b545e68e7b57201c074757, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlyssaFateEffectController
+  m_EditorClassIdentifier: Assembly-CSharp::FateEffectController
   puzzleTimer: {fileID: 428123870}
   inventory: {fileID: 428123869}
   ghost: {fileID: 2034593885}
@@ -518,7 +518,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 250456b905ef497ca40bb76df01dc0a7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlyssaObjectiveHint
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectiveHint
   fate: {fileID: 428123868}
   panel: {fileID: 1322806454}
   pulseSpeed: 4
@@ -535,7 +535,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 364bde60f489463cbb3874e6e4aa4c61, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlyssaRoomProgressController
+  m_EditorClassIdentifier: Assembly-CSharp::RoomProgressController
   fate: {fileID: 428123868}
   puzzleTimer: {fileID: 428123870}
   alien: {fileID: 2034593885}
@@ -567,7 +567,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 83a1f37f6b9d4145a71467f9231ba002, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlyssaFateSaveSystem
+  m_EditorClassIdentifier: Assembly-CSharp::FateSaveSystem
   fate: {fileID: 428123868}
   puzzleTimer: {fileID: 428123870}
   inventory: {fileID: 428123869}
@@ -785,7 +785,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bb8596f764474916b7e9bd082ab9fe5b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AlyssaBlobAlienController
+  m_EditorClassIdentifier: Assembly-CSharp::BlobAlienController
   player: {fileID: 826803043}
   fate: {fileID: 428123868}
   ui: {fileID: 428123867}
@@ -1525,7 +1525,7 @@ GameObject:
   - component: {fileID: 7100000004}
   - component: {fileID: 7100000005}
   m_Layer: 5
-  m_Name: "Alyssa UI"
+  m_Name: "Astryx UI"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1570,7 +1570,7 @@ GameObject:
   - component: {fileID: 7100000008}
   - component: {fileID: 7100000009}
   m_Layer: 0
-  m_Name: "Alyssa UI EventSystem"
+  m_Name: "UI EventSystem"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6198,7 +6198,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: OpenPause
         m_Mode: 1
         m_Arguments:
@@ -6396,7 +6396,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: InspectInventorySlot
         m_Mode: 3
         m_Arguments:
@@ -6524,7 +6524,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: InspectInventorySlot
         m_Mode: 3
         m_Arguments:
@@ -6652,7 +6652,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: InspectInventorySlot
         m_Mode: 3
         m_Arguments:
@@ -6780,7 +6780,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: InspectInventorySlot
         m_Mode: 3
         m_Arguments:
@@ -6908,7 +6908,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: InspectInventorySlot
         m_Mode: 3
         m_Arguments:
@@ -7036,7 +7036,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: OpenRoulette
         m_Mode: 1
         m_Arguments:
@@ -7738,7 +7738,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: CloseMenu
         m_Mode: 1
         m_Arguments:
@@ -8733,7 +8733,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: CloseMenu
         m_Mode: 1
         m_Arguments:
@@ -8861,7 +8861,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: Spin
         m_Mode: 1
         m_Arguments:
@@ -9198,7 +9198,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: Save
         m_Mode: 1
         m_Arguments:
@@ -9326,7 +9326,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: Load
         m_Mode: 1
         m_Arguments:
@@ -9506,7 +9506,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: CloseMenu
         m_Mode: 1
         m_Arguments:
@@ -9634,7 +9634,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: OpenBrief
         m_Mode: 1
         m_Arguments:
@@ -10005,7 +10005,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: CloseMenu
         m_Mode: 1
         m_Arguments:
@@ -10394,7 +10394,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: OpenPause
         m_Mode: 1
         m_Arguments:
@@ -10635,7 +10635,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: InspectInventorySlot
         m_Mode: 3
         m_Arguments:
@@ -11240,7 +11240,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: CloseMenu
         m_Mode: 1
         m_Arguments:
@@ -11445,7 +11445,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: ConfirmInventoryItem
         m_Mode: 1
         m_Arguments:
@@ -11650,7 +11650,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 428123867}
-        m_TargetAssemblyTypeName: AlyssaSceneUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: AstryxUI, Assembly-CSharp
         m_MethodName: CloseMenu
         m_Mode: 1
         m_Arguments:
@@ -12718,7 +12718,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 71fb8c0151ea4de8b6b0153739f1fe78, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AlyssaOxygenCanister
+  m_EditorClassIdentifier: Assembly-CSharp::OxygenCanister
   player: {fileID: 826803043}
   inventory: {fileID: 428123869}
   itemName: O2 Canister

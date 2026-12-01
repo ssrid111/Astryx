@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // =============================================================================
-// AlyssaBlobAlienController
+// BlobAlienControllerDemo
 // Author: Hamitha Viyyapu
 //
 // Enemy backend for the dark blob alien. Swetha's BlobThreatUI only shows the
@@ -17,11 +17,11 @@ using UnityEngine;
 // when the room is complete.
 // =============================================================================
 [RequireComponent(typeof(SpriteRenderer))]
-public class AlyssaBlobAlienController : MonoBehaviour
+public class BlobAlienControllerDemo : MonoBehaviour
 {
     [SerializeField] private PlayerInventory      player;   // used for the player's position
-    [SerializeField] private AlyssaFateEffectController fate;
-    [SerializeField] private AlyssaSceneUI           ui;
+    [SerializeField] private FateEffectControllerDemo fate;
+    [SerializeField] private AstryxUIDemo           ui;
     [SerializeField] private Camera               cam;
 
     [Header("Room bounds (world units)")]
@@ -54,28 +54,14 @@ public class AlyssaBlobAlienController : MonoBehaviour
     private float   cooldown;
     private bool    appeared;
     private bool    retreated;
-    private Vector3 spawnPosition;
 
     public BlobThreatUI.ThreatState State => shownState;
 
     private void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
-        spawnPosition = transform.position;
         sr.enabled  = false;              // hidden until it appears
         appearTimer = appearDelay;
-        PickWanderTarget();
-    }
-
-    public void Summon()
-    {
-        gameObject.SetActive(true);
-        transform.position = spawnPosition;
-        retreated = false;
-        appeared = false;
-        sr.enabled = false;
-        appearTimer = 0;
-        cooldown = 0;
         PickWanderTarget();
     }
 
