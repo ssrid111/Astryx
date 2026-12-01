@@ -14,7 +14,6 @@ public class AlyssaFateEffectController : MonoBehaviour
     [SerializeField] private bool  drainOxygen          = true;
     [SerializeField] private string oxygenReserveItem   = "O2 Canister";
     [SerializeField] private float  reserveRefillAmount = 25f;
-    [SerializeField] private float  autoUseReserveBelow = 25f;   // matches the HUD's LOW OXYGEN state
     private float oxygen;
     private float extraDrainPerSecond;   // added by the alien while it is close
     private bool  paused;   // true while a UI menu/overlay (roulette, inventory, pause) is open
@@ -62,10 +61,7 @@ public class AlyssaFateEffectController : MonoBehaviour
     private void Update()
     {
         if (drainOxygen && !paused)   // oxygen freezes while a menu is open
-        {
             oxygen = Mathf.Max(0f, oxygen - (oxygenDrainPerSecond + extraDrainPerSecond) * Time.deltaTime);
-            if (oxygen <= autoUseReserveBelow) TryUseOxygenReserve();
-        }
     }
 
     // ---- resource management ------------------------------------------------
@@ -80,12 +76,15 @@ public class AlyssaFateEffectController : MonoBehaviour
     // Extra oxygen drain on top of the normal rate (the alien sets this while close).
     public void SetExtraOxygenDrain(float perSecond) => extraDrainPerSecond = Mathf.Max(0f, perSecond);
 
-    // Uses a stored canister from the inventory. A locked slot (RESOURCE LOSS) can't be used.
-    private void TryUseOxygenReserve()
+    public bool TryUseOxygenCanister(int slotIndex)
     {
-        if (inventory == null || !inventory.UseItem(oxygenReserveItem)) return;
-        Debug.Log("[OXYGEN] Low oxygen -> stored canister used.");
+        if (inventory == null || slotIndex < 0 || slotIndex >= inventory.SlotCount || oxygen >= 100f)
+            return false;
+        var slot = inventory.Slots[slotIndex];
+        if (slot.isLocked || slot.IsEmpty || slot.itemName != oxygenReserveItem) return false;
+        slot.itemName = "";
         AddOxygen(reserveRefillAmount);
+        return true;
     }
 
     // IMMUNITY is used up when it blocks something. Returns true if it was available.

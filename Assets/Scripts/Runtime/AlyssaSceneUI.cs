@@ -49,6 +49,14 @@ public sealed class AlyssaSceneUI : MonoBehaviour
         "Visibility drops for 5 seconds.", "Lose 15 seconds and speed up the blob."
     };
 
+    static readonly Key[] SlotKeys = {
+        Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6
+    };
+
+    static readonly Key[] NumpadSlotKeys = {
+        Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6
+    };
+
     void Start()
     {
         OpenBrief();
@@ -57,10 +65,25 @@ public sealed class AlyssaSceneUI : MonoBehaviour
 
     void LateUpdate()
     {
-        if (Application.isFocused && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+        var keyboard = Keyboard.current;
+        if (Application.isFocused && keyboard != null)
         {
-            if (currentMenu == null) OpenPause();
-            else CloseMenu();
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                if (currentMenu == null) OpenPause();
+                else CloseMenu();
+            }
+            else if (currentMenu == null || currentMenu == inventoryMenu)
+            {
+                // Slot 1 holds the repair cable, which is used at the panel with E.
+                for (int i = 1; i < SlotKeys.Length; i++)
+                {
+                    if (!keyboard[SlotKeys[i]].wasPressedThisFrame && !keyboard[NumpadSlotKeys[i]].wasPressedThisFrame)
+                        continue;
+                    if (fate.TryUseOxygenCanister(i - 1)) Refresh();
+                    break;
+                }
+            }
         }
 
         if (Time.unscaledTime < nextRefresh) return;
@@ -114,14 +137,18 @@ public sealed class AlyssaSceneUI : MonoBehaviour
         inventoryText.Clear();
         int used = playerInventory.HasRepairCable ? 1 : 0;
         string cable = playerInventory.HasRepairCable ? "Repair cable" : "Empty";
-        quickSlots[0].text = cable;
+        quickSlots[0].text = playerInventory.HasRepairCable ? "1  Cable" : "1  Empty";
         inventoryText.AppendLine($"1. {cable}");
         for (int i = 0; i < inventory.Slots.Count; i++)
         {
             var slot = inventory.Slots[i];
             string item = slot.IsEmpty ? "Empty" : slot.itemName;
             if (!slot.IsEmpty) used++;
-            if (i + 1 < quickSlots.Length) quickSlots[i + 1].text = slot.isLocked ? "LOCK" : item;
+            if (i + 1 < quickSlots.Length)
+            {
+                string shortName = slot.isLocked ? "LOCK" : item == "O2 Canister" ? "O2" : item;
+                quickSlots[i + 1].text = $"{i + 2}  {shortName}";
+            }
             inventoryText.AppendLine($"{i + 2}. {item}{(slot.isLocked ? "  (locked)" : "")}");
         }
         for (int i = 0; i < quickSlots.Length; i++)
