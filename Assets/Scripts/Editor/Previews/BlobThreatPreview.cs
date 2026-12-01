@@ -10,7 +10,7 @@ public static class BlobThreatPreview
         if (EditorApplication.isPlaying) { Debug.LogWarning("Stop Play Mode before adding the preview UI."); return; }
         var existing = Object.FindFirstObjectByType<BlobThreatUI>();
         if (existing != null) { Selection.activeGameObject = existing.gameObject; return; }
-        var host = Object.FindFirstObjectByType<AstryxDemo>();
+        var host = Object.FindFirstObjectByType<AstryxUIDemo>();
         if (host != null)
         {
             var warning = Undo.AddComponent<BlobThreatUI>(host.gameObject);

@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public sealed class AlyssaSceneUI : MonoBehaviour
+public sealed class AstryxUI : MonoBehaviour
 {
     [Header("Room systems")]
     [SerializeField] PlayerInventory playerInventory;
@@ -13,9 +13,9 @@ public sealed class AlyssaSceneUI : MonoBehaviour
     [SerializeField] RepairPanel repairPanel;
     [SerializeField] ExitDoor exitDoor;
     [SerializeField] PuzzleTimer timer;
-    [SerializeField] AlyssaFateEffectController fate;
+    [SerializeField] FateEffectController fate;
     [SerializeField] SaveManager roomSave;
-    [SerializeField] AlyssaFateSaveSystem fateSave;
+    [SerializeField] FateSaveSystem fateSave;
 
     [Header("Canvas")]
     [SerializeField] GameObject hud, brief, roulette, pause, complete, failure, threat;
@@ -47,8 +47,8 @@ public sealed class AlyssaSceneUI : MonoBehaviour
     bool showThreatDirection;
 
     static readonly string[] Outcomes = {
-        AlyssaFateEffectController.CanisterReward, "EXTRA TIME", "HINT", "NEW TOOL",
-        "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", AlyssaFateEffectController.GhostEncounter
+        FateEffectController.CanisterReward, "EXTRA TIME", "HINT", "NEW TOOL",
+        "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", FateEffectController.GhostEncounter
     };
 
     static readonly string[] Details = {

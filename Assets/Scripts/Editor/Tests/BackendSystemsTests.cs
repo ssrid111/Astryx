@@ -16,7 +16,7 @@ public class BackendSystemsTests
     GameObject go;
     InventorySystem inventory;
     PuzzleTimer timer;
-    FateEffectController fate;
+    FateEffectControllerDemo fate;
 
     [SetUp]
     public void SetUp()
@@ -26,7 +26,7 @@ public class BackendSystemsTests
         inventory.EnsureSlots();
         timer = go.AddComponent<PuzzleTimer>();
         timer.OnTimeExpired = new UnityEvent();
-        fate = go.AddComponent<FateEffectController>();
+        fate = go.AddComponent<FateEffectControllerDemo>();
 
         var so = new SerializedObject(fate);
         so.FindProperty("puzzleTimer").objectReferenceValue = timer;
@@ -144,7 +144,7 @@ public class BackendSystemsTests
         Assert.AreEqual(0f, timer.TimeRemaining);
     }
 
-    // ---- FateEffectController ----
+    // ---- FateEffectControllerDemo ----
 
     [Test]
     public void Fate_ExtraTime_AddsThirtySeconds()

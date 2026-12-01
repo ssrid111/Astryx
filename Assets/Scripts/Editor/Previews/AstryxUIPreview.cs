@@ -12,7 +12,7 @@ public static class AstryxUIPreview
         {
             Debug.LogWarning("Stop Play Mode before attaching the review UI."); return;
         }
-        if (Object.FindFirstObjectByType<AstryxDemo>() != null)
+        if (Object.FindFirstObjectByType<AstryxUIDemo>() != null)
         {
             Debug.Log("Astryx UI is already in this scene. Press Play to review it."); return;
         }
@@ -26,7 +26,7 @@ public static class AstryxUIPreview
         Undo.RegisterCreatedObjectUndo(ui, "Attach Astryx UI Review");
         ui.SetActive(false);
         var doc = ui.AddComponent<UIDocument>(); doc.panelSettings = panel; doc.visualTreeAsset = layout;
-        ui.AddComponent<AstryxDemo>();
+        ui.AddComponent<AstryxUIDemo>();
         ui.SetActive(true);
         // Disable only the old instruction HUD so its duplicate header/footer do not overlap this UI.
         foreach (var instructions in Object.FindObjectsByType<DemoInstructions>(FindObjectsSortMode.None))

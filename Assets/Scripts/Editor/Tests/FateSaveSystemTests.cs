@@ -8,7 +8,7 @@ using UnityEngine.Events;
 // FateSaveSystemTests
 // Author: Hamitha Viyyapu
 //
-// Edit Mode tests for FateSaveSystem: capture, restore, JSON round trip and
+// Edit Mode tests for FateSaveSystemDemo: capture, restore, JSON round trip and
 // validation of bad save files.
 // Run: Window > General > Test Runner > EditMode > Run All
 // =============================================================================
@@ -17,9 +17,9 @@ public class FateSaveSystemTests
     GameObject go;
     InventorySystem inventory;
     PuzzleTimer timer;
-    FateEffectController fate;
-    RoomProgressController room;
-    FateSaveSystem save;
+    FateEffectControllerDemo fate;
+    RoomProgressControllerDemo room;
+    FateSaveSystemDemo save;
 
     [SetUp]
     public void SetUp()
@@ -29,9 +29,9 @@ public class FateSaveSystemTests
         inventory.EnsureSlots();
         timer = go.AddComponent<PuzzleTimer>();
         timer.OnTimeExpired = new UnityEvent();
-        fate = go.AddComponent<FateEffectController>();
-        room = go.AddComponent<RoomProgressController>();
-        save = go.AddComponent<FateSaveSystem>();
+        fate = go.AddComponent<FateEffectControllerDemo>();
+        room = go.AddComponent<RoomProgressControllerDemo>();
+        save = go.AddComponent<FateSaveSystemDemo>();
 
         var so = new SerializedObject(fate);
         so.FindProperty("puzzleTimer").objectReferenceValue = timer;
@@ -68,7 +68,7 @@ public class FateSaveSystemTests
         MakeMidRoomState();
         FateSaveData data = save.Capture();
 
-        Assert.AreEqual(FateSaveSystem.CurrentVersion, data.saveVersion);
+        Assert.AreEqual(FateSaveSystemDemo.CurrentVersion, data.saveVersion);
         Assert.AreEqual(64f, data.oxygen, 0.001f);
         Assert.AreEqual(70f, data.puzzleTimeRemaining, 0.001f);
         Assert.AreEqual(5, data.inventorySlots.Length);

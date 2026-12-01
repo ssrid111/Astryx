@@ -6,17 +6,14 @@ using UnityEngine.InputSystem;
 // Author: Hamitha Viyyapu
 //
 // Survival resource pickup. Press E nearby to store it in the inventory.
-// FateEffectController uses it automatically when oxygen gets low. If the
-// inventory is full it is used right away instead of being wasted.
+// The player uses it manually from its inventory slot.
 // =============================================================================
 [RequireComponent(typeof(SpriteRenderer))]
 public class OxygenCanister : MonoBehaviour
 {
     [SerializeField] private PlayerInventory      player;     // used for the player's position
     [SerializeField] private InventorySystem      inventory;
-    [SerializeField] private FateEffectController fate;
     [SerializeField] private string itemName = "O2 Canister";
-    [SerializeField] private float  oxygenAmount = 25f;
     [SerializeField, Min(0.1f)] private float interactionDistance = 1.5f;
 
     [Header("Art (uses the UI oxygen icon if no sprite is set)")]
@@ -41,11 +38,8 @@ public class OxygenCanister : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || !keyboard.eKey.wasPressedThisFrame) return;
 
-        if (inventory != null && inventory.AddItem(itemName))
-            Debug.Log("[OXYGEN] Canister stored. It will be used when oxygen is low.");
-        else if (fate != null)
-            fate.AddOxygen(oxygenAmount);   // no room in the inventory -> use it now
-
+        if (inventory == null || !inventory.AddItem(itemName)) return;
+        Debug.Log("[OXYGEN] Canister stored. Press its inventory slot number to use it.");
         gameObject.SetActive(false);
     }
 

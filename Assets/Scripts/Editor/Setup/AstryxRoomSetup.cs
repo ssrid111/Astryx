@@ -37,7 +37,7 @@ public static class AstryxRoomSetup
                 Debug.Log("[SETUP] Added the compact room HUD layout to FateSystems.");
                 changed = true;
             }
-            if (existing.GetComponent<FateSaveSystem>() == null)
+            if (existing.GetComponent<FateSaveSystemDemo>() == null)
             {
                 AddFateSaveSystem(existing);
                 Debug.Log("[SETUP] Added the Fate save system (F5 save / F9 load) to FateSystems.");
@@ -69,12 +69,12 @@ public static class AstryxRoomSetup
         doc.panelSettings   = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettings);
         doc.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
 
-        var ui        = systems.AddComponent<AstryxDemo>();
+        var ui        = systems.AddComponent<AstryxUIDemo>();
         var timer     = systems.AddComponent<PuzzleTimer>();
         var inventory = systems.AddComponent<InventorySystem>();
-        var fate      = systems.AddComponent<FateEffectController>();
-        var progress  = systems.AddComponent<RoomProgressController>();
-        var hint      = systems.AddComponent<ObjectiveHint>();
+        var fate      = systems.AddComponent<FateEffectControllerDemo>();
+        var progress  = systems.AddComponent<RoomProgressControllerDemo>();
+        var hint      = systems.AddComponent<ObjectiveHintDemo>();
         AddRoomHudLayout(systems);
 
         // ---- oxygen canister in the bottom-right corner ----
@@ -82,7 +82,7 @@ public static class AstryxRoomSetup
         canisterGo.transform.position = new Vector3(3.8f, -2.2f, 0f);
         var canisterSr = canisterGo.AddComponent<SpriteRenderer>();
         canisterSr.sortingOrder = 1;   // same layer as the repair cable
-        var canister = canisterGo.AddComponent<OxygenCanister>();
+        var canister = canisterGo.AddComponent<OxygenCanisterDemo>();
 
         // ---- blob alien starts in the top-left corner ----
         var alienGo = new GameObject("BlobAlien");
@@ -95,7 +95,7 @@ public static class AstryxRoomSetup
             float height = alienSr.sprite.bounds.size.y;
             if (height > 0f) alienGo.transform.localScale = Vector3.one * (1.2f / height);   // about 1.2 units tall
         }
-        var alien = alienGo.AddComponent<BlobAlienController>();
+        var alien = alienGo.AddComponent<BlobAlienControllerDemo>();
 
         // ---- wire references ----
         Set(timer, "startingTime", 120f);   // the room takes longer than the roulette demo
@@ -122,13 +122,13 @@ public static class AstryxRoomSetup
 
     static void AddFateSaveSystem(GameObject systems)
     {
-        var save = systems.AddComponent<FateSaveSystem>();
-        Set(save, "fate", systems.GetComponent<FateEffectController>());
+        var save = systems.AddComponent<FateSaveSystemDemo>();
+        Set(save, "fate", systems.GetComponent<FateEffectControllerDemo>());
         Set(save, "puzzleTimer", systems.GetComponent<PuzzleTimer>());
         Set(save, "inventory", systems.GetComponent<InventorySystem>());
-        Set(save, "room", systems.GetComponent<RoomProgressController>());
+        Set(save, "room", systems.GetComponent<RoomProgressControllerDemo>());
 
-        var canisters = Object.FindObjectsByType<OxygenCanister>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
+        var canisters = Object.FindObjectsByType<OxygenCanisterDemo>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
         var so = new SerializedObject(save);
         var list = so.FindProperty("canisters");
         list.arraySize = canisters.Length;
