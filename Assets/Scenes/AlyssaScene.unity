@@ -1465,7 +1465,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3060119754950635720, guid: 184f0c247ddaf9a49bee528fef865419, type: 3}
       propertyPath: m_Name
-      value: WalltopRigth
+      value: WalltopRight
       objectReference: {fileID: 0}
     - target: {fileID: 7207580966093544632, guid: 184f0c247ddaf9a49bee528fef865419, type: 3}
       propertyPath: m_LocalPosition.x
