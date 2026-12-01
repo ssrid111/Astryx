@@ -4,9 +4,14 @@ using UnityEngine;
 // Room-side Fate effects and survival state for AlyssaScene.
 public class AlyssaFateEffectController : MonoBehaviour
 {
+    public const string CanisterReward = "OXYGEN CANISTER";
+    public const string GhostEncounter = "GHOST";
+
     [Header("Room systems")]
     [SerializeField] private PuzzleTimer     puzzleTimer;
     [SerializeField] private InventorySystem inventory;
+    [SerializeField] private AlyssaBlobAlienController ghost;
+    [SerializeField] private AlyssaOxygenCanister bonusCanister;
 
     [Header("Oxygen = ambient survival resource")]
     [SerializeField] private float startingOxygen       = 78f;
@@ -108,6 +113,9 @@ public class AlyssaFateEffectController : MonoBehaviour
         switch (outcome)
         {
             // ---- Helpful (buffs) ----
+            case CanisterReward:
+                if (bonusCanister != null) bonusCanister.gameObject.SetActive(true);
+                break;
             case "IMMUNITY":
                 Immunity = true;
                 break;
@@ -122,6 +130,9 @@ public class AlyssaFateEffectController : MonoBehaviour
                 break;
 
             // ---- Harmful (debuffs) ----
+            case GhostEncounter:
+                if (ghost != null) ghost.Summon();
+                break;
             case "RESOURCE LOSS":
                 if (inventory != null) inventory.LockSlot();
                 break;
@@ -175,6 +186,7 @@ public class AlyssaFateEffectController : MonoBehaviour
         VisibilityMultiplier = 1f;
         ActiveOutcome   = null;
 
+        if (ghost != null && ghost.gameObject.activeSelf) ghost.Retreat();
         if (inventory != null) inventory.UnlockAllSlots();
 
         Debug.Log("[FATE] Modifiers cleared for the next room.");
@@ -189,6 +201,9 @@ public class AlyssaFateEffectController : MonoBehaviour
     {
         StopAllCoroutines();
         ClearEffects();
+        // Older saves have no entry for the bonus pickup. Let the save system
+        // reactivate it only if the snapshot contains an uncollected reward.
+        if (bonusCanister != null) bonusCanister.gameObject.SetActive(false);
 
         oxygen        = Mathf.Clamp(savedOxygen, 0f, 100f);
         ActiveOutcome = string.IsNullOrEmpty(outcome) ? null : outcome;
@@ -196,6 +211,7 @@ public class AlyssaFateEffectController : MonoBehaviour
         Immunity      = immunity;
         HintActive    = hint;
         HazardActive  = hazard;
+        if (ActiveOutcome == GhostEncounter && ghost != null) ghost.Summon();
 
         Debug.Log($"[FATE] Restored -> oxygen {oxygen:0}%, last fate: {ActiveOutcome ?? "none"}, spin used: {SpinUsed}");
     }
@@ -204,8 +220,8 @@ public class AlyssaFateEffectController : MonoBehaviour
     [ContextMenu("Test Apply Random Outcome")]
     private void TestApplyRandom()
     {
-        string[] all = { "IMMUNITY", "EXTRA TIME", "HINT", "NEW TOOL",
-                         "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", "HAZARD" };
+        string[] all = { CanisterReward, "EXTRA TIME", "HINT", "NEW TOOL",
+                         "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", GhostEncounter };
         ApplyOutcome(all[Random.Range(0, all.Length)]);
     }
 

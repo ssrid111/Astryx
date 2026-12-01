@@ -54,14 +54,28 @@ public class AlyssaBlobAlienController : MonoBehaviour
     private float   cooldown;
     private bool    appeared;
     private bool    retreated;
+    private Vector3 spawnPosition;
 
     public BlobThreatUI.ThreatState State => shownState;
 
     private void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
+        spawnPosition = transform.position;
         sr.enabled  = false;              // hidden until it appears
         appearTimer = appearDelay;
+        PickWanderTarget();
+    }
+
+    public void Summon()
+    {
+        gameObject.SetActive(true);
+        transform.position = spawnPosition;
+        retreated = false;
+        appeared = false;
+        sr.enabled = false;
+        appearTimer = 0;
+        cooldown = 0;
         PickWanderTarget();
     }
 

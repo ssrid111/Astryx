@@ -19,6 +19,7 @@ public sealed class AlyssaSceneUI : MonoBehaviour
 
     [Header("Canvas")]
     [SerializeField] GameObject hud, brief, roulette, pause, complete, failure, threat;
+    [SerializeField] CanvasGroup hudInput;
     [SerializeField] TMP_Text oxygenLabel, oxygenState, timerLabel, modifier, objective;
     [SerializeField] TMP_Text saveStatus, failureTitle, failureDetail;
     [SerializeField] TMP_Text resultType, resultTitle, resultDetail, threatTitle, threatMessage, threatArrow;
@@ -26,6 +27,7 @@ public sealed class AlyssaSceneUI : MonoBehaviour
     [SerializeField] Button spinButton, loadButton;
     [SerializeField] RectTransform wheel;
     [SerializeField] EventSystem eventSystem;
+    [SerializeField, TextArea] string roomHint;
 
     [Header("Inventory bar")]
     [SerializeField] TMP_Text[] quickSlots;
@@ -45,15 +47,15 @@ public sealed class AlyssaSceneUI : MonoBehaviour
     bool showThreatDirection;
 
     static readonly string[] Outcomes = {
-        "IMMUNITY", "EXTRA TIME", "HINT", "NEW TOOL",
-        "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", "HAZARD"
+        AlyssaFateEffectController.CanisterReward, "EXTRA TIME", "HINT", "NEW TOOL",
+        "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", AlyssaFateEffectController.GhostEncounter
     };
 
     static readonly string[] Details = {
-        "Repel the blob once.", "Add 30 seconds to the puzzle timer.",
-        "Highlight the next objective.", "Gain an additional inventory slot.",
+        "A bonus oxygen canister has appeared in the room. Pick it up with E.", "Add 30 seconds to the puzzle timer.",
+        "", "Gain an additional inventory slot.",
         "Lock one inventory slot.", "Equipment failure lasts 5 seconds.",
-        "Visibility drops for 5 seconds.", "Lose 15 seconds and speed up the blob."
+        "Visibility drops for 5 seconds.", "A ghost will enter the room when you return. Keep your distance to avoid extra oxygen drain."
     };
 
     static readonly Key[] SlotKeys = {
@@ -174,7 +176,7 @@ public sealed class AlyssaSceneUI : MonoBehaviour
         wheel.localRotation = Quaternion.Euler(0, 0, result * 45f);
         resultType.text = result < 4 ? "HELPFUL  /  SPIN USED" : "HARMFUL  /  SPIN USED";
         resultTitle.text = Outcomes[result];
-        resultDetail.text = Details[result];
+        resultDetail.text = Outcomes[result] == "HINT" ? roomHint : Details[result];
     }
 
     public void Spin()
@@ -251,7 +253,9 @@ public sealed class AlyssaSceneUI : MonoBehaviour
         if (currentMenu != null) currentMenu.SetActive(false);
         currentMenu = menu;
         if (menu != itemPopup) pendingCanisterSlot = -1;
-        hud.SetActive(menu == null || menu == itemPopup);
+        hud.SetActive(menu == null || menu == itemPopup || menu == roulette);
+        hudInput.interactable = menu == null;
+        hudInput.blocksRaycasts = menu == null;
         if (menu != null) menu.SetActive(true);
         fate.SetPaused(menu != null);
         var first = (menu ?? hud).GetComponentInChildren<Button>();
@@ -294,7 +298,8 @@ public sealed class AlyssaSceneUI : MonoBehaviour
 
     void UpdateThreat()
     {
-        threat.SetActive(currentMenu == null && threatState != BlobThreatUI.ThreatState.Clear);
+        threat.SetActive((currentMenu == null || currentMenu == roulette) &&
+            threatState != BlobThreatUI.ThreatState.Clear);
         switch (threatState)
         {
             case BlobThreatUI.ThreatState.Nearby:
