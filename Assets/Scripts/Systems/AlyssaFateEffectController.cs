@@ -35,6 +35,9 @@ public class AlyssaFateEffectController : MonoBehaviour
     public bool   IsPaused             => paused;
     public bool   HazardActive         { get; private set; }   // HAZARD this room -> alien moves faster
     public bool   SpinUsed             { get; private set; }   // one free spin per mission (kept after room clears)
+    public float  OxygenCanisterRefill => reserveRefillAmount;
+
+    public bool IsOxygenCanister(string itemName) => itemName == oxygenReserveItem;
 
     private void Awake() => oxygen = startingOxygen;
 
@@ -81,7 +84,7 @@ public class AlyssaFateEffectController : MonoBehaviour
         if (inventory == null || slotIndex < 0 || slotIndex >= inventory.SlotCount || oxygen >= 100f)
             return false;
         var slot = inventory.Slots[slotIndex];
-        if (slot.isLocked || slot.IsEmpty || slot.itemName != oxygenReserveItem) return false;
+        if (slot.isLocked || slot.IsEmpty || !IsOxygenCanister(slot.itemName)) return false;
         slot.itemName = "";
         AddOxygen(reserveRefillAmount);
         return true;

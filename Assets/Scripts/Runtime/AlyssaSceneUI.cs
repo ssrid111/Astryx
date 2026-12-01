@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,18 +18,26 @@ public sealed class AlyssaSceneUI : MonoBehaviour
     [SerializeField] AlyssaFateSaveSystem fateSave;
 
     [Header("Canvas")]
-    [SerializeField] GameObject hud, brief, inventoryMenu, roulette, pause, complete, failure, threat;
-    [SerializeField] TMP_Text oxygenLabel, oxygenState, timerLabel, modifier, objective, inventoryHeading;
-    [SerializeField] TMP_Text[] quickSlots;
-    [SerializeField] TMP_Text inventoryList, saveStatus, failureTitle, failureDetail;
+    [SerializeField] GameObject hud, brief, roulette, pause, complete, failure, threat;
+    [SerializeField] TMP_Text oxygenLabel, oxygenState, timerLabel, modifier, objective;
+    [SerializeField] TMP_Text saveStatus, failureTitle, failureDetail;
     [SerializeField] TMP_Text resultType, resultTitle, resultDetail, threatTitle, threatMessage, threatArrow;
     [SerializeField] Image oxygenFill, dimmer;
     [SerializeField] Button spinButton, loadButton;
     [SerializeField] RectTransform wheel;
     [SerializeField] EventSystem eventSystem;
 
-    readonly StringBuilder inventoryText = new StringBuilder();
+    [Header("Inventory bar")]
+    [SerializeField] TMP_Text[] quickSlots;
+    [SerializeField] RawImage[] quickSlotIcons;
+    [SerializeField] Texture2D cableIcon, canisterIcon;
+
+    [Header("Inventory slot popup")]
+    [SerializeField] GameObject itemPopup, itemClose, itemYes, itemNo;
+    [SerializeField] TMP_Text itemTitle, itemDescription;
+
     GameObject currentMenu;
+    int pendingCanisterSlot = -1;
     bool completedShown;
     float nextRefresh;
     BlobThreatUI.ThreatState threatState;
@@ -73,7 +80,7 @@ public sealed class AlyssaSceneUI : MonoBehaviour
                 if (currentMenu == null) OpenPause();
                 else CloseMenu();
             }
-            else if (currentMenu == null || currentMenu == inventoryMenu)
+            else if (currentMenu == null)
             {
                 // Slot 1 holds the repair cable, which is used at the panel with E.
                 for (int i = 1; i < SlotKeys.Length; i++)
@@ -134,27 +141,27 @@ public sealed class AlyssaSceneUI : MonoBehaviour
 
     void RefreshInventory()
     {
-        inventoryText.Clear();
-        int used = playerInventory.HasRepairCable ? 1 : 0;
-        string cable = playerInventory.HasRepairCable ? "Repair cable" : "Empty";
-        quickSlots[0].text = playerInventory.HasRepairCable ? "1  Cable" : "1  Empty";
-        inventoryText.AppendLine($"1. {cable}");
-        for (int i = 0; i < inventory.Slots.Count; i++)
+        SetInventorySlot(0, playerInventory.HasRepairCable ? "Repair cable" : "Empty",
+            playerInventory.HasRepairCable ? cableIcon : null);
+        for (int i = 1; i < quickSlots.Length; i++)
         {
-            var slot = inventory.Slots[i];
-            string item = slot.IsEmpty ? "Empty" : slot.itemName;
-            if (!slot.IsEmpty) used++;
-            if (i + 1 < quickSlots.Length)
-            {
-                string shortName = slot.isLocked ? "LOCK" : item == "O2 Canister" ? "O2" : item;
-                quickSlots[i + 1].text = $"{i + 2}  {shortName}";
-            }
-            inventoryText.AppendLine($"{i + 2}. {item}{(slot.isLocked ? "  (locked)" : "")}");
+            bool available = i <= inventory.SlotCount;
+            quickSlots[i].transform.parent.gameObject.SetActive(available);
+            if (!available) continue;
+            var slot = inventory.Slots[i - 1];
+            bool isCanister = !slot.IsEmpty && fate.IsOxygenCanister(slot.itemName);
+            string label = slot.isLocked ? "Locked" : slot.IsEmpty ? "Empty" : isCanister ? "O2 canister" : slot.itemName;
+            SetInventorySlot(i, label, isCanister ? canisterIcon : null, slot.isLocked);
         }
-        for (int i = 0; i < quickSlots.Length; i++)
-            quickSlots[i].transform.parent.gameObject.SetActive(i <= inventory.Slots.Count);
-        inventoryHeading.text = $"INVENTORY  •  {used} ITEMS / {inventory.SlotCount + 1} SLOTS";
-        if (currentMenu == inventoryMenu) inventoryList.text = inventoryText.ToString();
+    }
+
+    void SetInventorySlot(int index, string label, Texture2D texture, bool locked = false)
+    {
+        quickSlots[index].text = label;
+        var icon = quickSlotIcons[index];
+        icon.enabled = texture != null;
+        icon.texture = texture;
+        icon.color = new Color(1, 1, 1, locked ? 0.45f : 1f);
     }
 
     void RefreshRoulette()
@@ -179,7 +186,59 @@ public sealed class AlyssaSceneUI : MonoBehaviour
 
     public void CloseMenu() => Show(null);
     public void OpenBrief() => Show(brief);
-    public void OpenInventory() { Show(inventoryMenu); RefreshInventory(); }
+
+    public void InspectInventorySlot(int slotNumber)
+    {
+        if (currentMenu != null || slotNumber < 1 || slotNumber > quickSlots.Length) return;
+        int inventoryIndex = slotNumber - 2;
+        if (inventoryIndex >= inventory.SlotCount) return;
+
+        pendingCanisterSlot = -1;
+        itemTitle.text = $"Slot {slotNumber}";
+        itemDescription.text = "This slot is empty.";
+        if (slotNumber == 1 && playerInventory.HasRepairCable)
+        {
+            itemTitle.text = "Repair cable";
+            itemDescription.text = "Restores power to the ship. Approach the damaged panel and press E to install it.";
+        }
+        else if (slotNumber > 1)
+        {
+            var slot = inventory.Slots[inventoryIndex];
+            if (!slot.IsEmpty) itemTitle.text = slot.itemName;
+            bool isCanister = !slot.IsEmpty && fate.IsOxygenCanister(slot.itemName);
+            if (isCanister)
+            {
+                string effect = $"Restores {fate.OxygenCanisterRefill:0.##} oxygen points, up to 100%.";
+                itemDescription.text = slot.isLocked ? $"{effect} This slot is locked." : $"{effect} Use it now?";
+                if (!slot.isLocked) pendingCanisterSlot = inventoryIndex;
+            }
+            else if (slot.isLocked)
+                itemDescription.text = "This slot is locked.";
+            else if (!slot.IsEmpty)
+                itemDescription.text = "This item is stored in your inventory.";
+        }
+
+        bool canConfirm = pendingCanisterSlot >= 0;
+        itemClose.SetActive(!canConfirm);
+        itemYes.SetActive(canConfirm);
+        itemNo.SetActive(canConfirm);
+        Show(itemPopup);
+    }
+
+    public void ConfirmInventoryItem()
+    {
+        if (currentMenu != itemPopup || pendingCanisterSlot < 0) return;
+        if (!fate.TryUseOxygenCanister(pendingCanisterSlot))
+        {
+            itemDescription.text = fate.Oxygen >= 100f
+                ? "Your oxygen is already full. The canister is still in your inventory."
+                : "The canister in this slot is unavailable.";
+            return;
+        }
+        CloseMenu();
+        Refresh();
+    }
+
     public void OpenRoulette() { RefreshRoulette(); Show(roulette); }
     public void OpenPause()
     {
@@ -191,7 +250,8 @@ public sealed class AlyssaSceneUI : MonoBehaviour
     {
         if (currentMenu != null) currentMenu.SetActive(false);
         currentMenu = menu;
-        hud.SetActive(menu == null);
+        if (menu != itemPopup) pendingCanisterSlot = -1;
+        hud.SetActive(menu == null || menu == itemPopup);
         if (menu != null) menu.SetActive(true);
         fate.SetPaused(menu != null);
         var first = (menu ?? hud).GetComponentInChildren<Button>();
