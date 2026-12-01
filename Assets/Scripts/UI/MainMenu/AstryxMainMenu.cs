@@ -7,11 +7,15 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(UIDocument))]
 public sealed class AstryxMainMenu : MonoBehaviour
 {
-    [SerializeField] string gameplayScene = "DemoRoom";
+    [SerializeField] string gameplayScene = AstryxSceneFlow.LevelOne;
+    [SerializeField] string levelTwoScene = AstryxSceneFlow.LevelTwo;
     [Tooltip("Turn off to let the team's scene loader handle Start Mission through the event below.")]
     [SerializeField] bool useBuiltInSceneLoader = true;
     [SerializeField] UnityEvent startMissionRequested = new UnityEvent();
+    const string VolumeKey = "Astryx.Menu.MasterVolume";
+    const string MotionKey = "Astryx.Menu.ReduceMotion";
     AstryxMainMenuView view;
+    bool loading;
     UIDocument document;
 
     void OnEnable()
@@ -26,10 +30,23 @@ public sealed class AstryxMainMenu : MonoBehaviour
         document.rootVisualElement.Clear();
         document.visualTreeAsset.CloneTree(document.rootVisualElement);
         document.rootVisualElement[0].style.flexGrow = 1;
+        loading = false;
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, AudioListener.volume));
         view = new AstryxMainMenuView(document.rootVisualElement, StartMission, Quit,
-            volume => AudioListener.volume = volume, AudioListener.volume);
+            SetVolume, AudioListener.volume, () => LoadMission(levelTwoScene),
+            PlayerPrefs.GetInt(MotionKey, 0) == 1, SetReducedMotion);
     }
-    void OnDisable() { view?.Dispose(); view = null; }
+    void OnDisable() { PlayerPrefs.Save(); view?.Dispose(); view = null; }
+    void SetVolume(float volume)
+    {
+        AudioListener.volume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume);
+    }
+    void SetReducedMotion(bool reduced) => PlayerPrefs.SetInt(MotionKey, reduced ? 1 : 0);
+    void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); }
+    void OnApplicationQuit() => PlayerPrefs.Save();
     void StartMission()
     {
         if (!useBuiltInSceneLoader)
@@ -37,20 +54,28 @@ public sealed class AstryxMainMenu : MonoBehaviour
             startMissionRequested.Invoke();
             return;
         }
-        if (string.IsNullOrWhiteSpace(gameplayScene) || !Application.CanStreamedLevelBeLoaded(gameplayScene))
+        LoadMission(gameplayScene);
+    }
+    void LoadMission(string scene)
+    {
+        if (loading) return;
+        if (string.IsNullOrWhiteSpace(scene) || !Application.CanStreamedLevelBeLoaded(scene))
         {
             view.ShowStatus("The mission is not available yet. Please return after the game is set up.");
-            Debug.LogWarning("Add the configured gameplay scene to the active Build Profile scene list: " + gameplayScene, this);
+            Debug.LogWarning("Add the configured gameplay scene to the active Build Profile scene list: " + scene, this);
             return;
         }
         try
         {
+            loading = true;
+            PlayerPrefs.Save();
             view.SetStarting(true);
-            var operation = SceneManager.LoadSceneAsync(gameplayScene);
+            var operation = SceneManager.LoadSceneAsync(scene);
             if (operation == null) throw new InvalidOperationException("No scene load operation was created.");
         }
         catch (Exception error)
         {
+            loading = false;
             view.SetStarting(false);
             view.ShowStatus("The mission could not start. Please try again.");
             Debug.LogException(error, this);

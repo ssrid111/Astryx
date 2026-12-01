@@ -26,7 +26,7 @@ public sealed class AstryxMainMenuPreview : EditorWindow
         view = new AstryxMainMenuView(rootVisualElement,
             () => view.ShowStatus("Preview ready. In the game, this opens Level 1: Restore the Power."),
             () => view.ShowStatus("Preview only. Quit closes the standalone game."),
-            _ => { }, 1f);
+            _ => { }, 1f, () => view.ShowStatus("Preview: Level 2 opens the 12-card matching game."));
     }
     void OnDisable() { view?.Dispose(); view = null; }
 
@@ -37,7 +37,7 @@ public sealed class AstryxMainMenuPreview : EditorWindow
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         var layout = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LayoutPath);
         if (layout == null) { Debug.LogError("Main menu UXML is missing."); return; }
-        var path = EditorUtility.SaveFilePanelInProject("Save Astryx main menu scene", "AstryxMainMenu", "unity", "Choose a new scene path.");
+        var path = EditorUtility.SaveFilePanelInProject("Save Astryx main menu scene", "Astryx Main Menu", "unity", "Choose a new scene path.");
         if (string.IsNullOrEmpty(path)) return;
         // Never replace a teammate's existing scene.
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
@@ -62,6 +62,6 @@ public sealed class AstryxMainMenuPreview : EditorWindow
         obj.SetActive(true);
         EditorSceneManager.SaveScene(scene, path);
         Selection.activeGameObject = obj;
-        Debug.Log("Separate main menu scene created. Add it before DemoRoom in your Build Profile when ready. Existing scenes and build settings were not changed.");
+        Debug.Log("Separate main menu scene created. Add it before AlyssaScene and Swetha Scene Level 2 in your Build Profile when ready. Existing scenes and build settings were not changed.");
     }
 }
