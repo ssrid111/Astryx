@@ -1,0 +1,68 @@
+.menu-root { flex-grow: 1; background-color: #718AC8; color: #24234B; overflow: hidden; }
+.menu-root Label { white-space: normal; font-size: 22px; margin: 0; }
+.space-art { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.planet { position: absolute; border-radius: 1000px; border-width: 4px; border-color: #24234B; }
+.planet-back { width: 1000px; height: 1000px; right: -500px; top: -500px; background-color: #AC9AE0; }
+.planet-front { width: 1800px; height: 650px; left: -220px; bottom: -615px; background-color: #B9D5E6; }
+.star, .spark { position: absolute; width: 40px; height: 40px; background-image: url('../../../Sprites/UI/Art/star.png'); -unity-background-scale-mode: scale-to-fit; }
+.star-one { top: 14%; left: 4%; } .star-two { top: 21%; left: 51%; width: 22px; height: 22px; }
+.star-three { top: 7%; right: 22%; } .star-four { bottom: 18%; left: 7%; width: 22px; height: 22px; }
+.star-five { top: 17%; right: 8%; width: 25px; height: 25px; } .star-six { top: 47%; right: 4%; width: 25px; height: 25px; }
+.orbit { position: absolute; width: 820px; height: 820px; display: none; border-color: rgba(255,245,218,0.22); border-width: 2px; border-radius: 500px; right: -20px; top: 35px; }
+.orbit-two { width: 950px; height: 950px; right: -85px; top: -30px; }
+.top-bar, .footer { flex-direction: row; justify-content: space-between; align-items: center; padding: 26px 64px; }
+.top-bar .eyebrow, .chapter { font-size: 17px; -unity-font-style: bold; color: #FFF5DA; }
+.chapter { background-color: #24234B; border-radius: 20px; padding: 10px 20px; }
+.home { flex-direction: row; flex-grow: 1; align-items: center; justify-content: center; padding: 0 80px; }
+.menu-column { width: 43%; max-width: 600px; flex-shrink: 0; }
+.menu-root .wordmark { font-size: 112px; -unity-font-style: bold; color: #FFF5DA; -unity-text-outline-color: #24234B; -unity-text-outline-width: 4px; letter-spacing: 7px; }
+.menu-root .tagline { font-size: 24px; color: #FFF5DA; margin-top: -6px; margin-bottom: 26px; }
+.menu-card { background-color: #FFF5DA; border-color: #24234B; border-width: 4px; border-radius: 25px; padding: 20px 24px; }
+.menu-root .card-eyebrow { font-size: 15px; -unity-font-style: bold; margin-bottom: 10px; margin-left: 8px; }
+.menu-root Button { min-height: 54px; margin: 5px 0; padding: 10px 22px; background-color: #E4D9F5; color: #24234B; border-color: #24234B; border-width: 3px; border-radius: 14px; font-size: 23px; -unity-font-style: bold; }
+.menu-root Button:hover { background-color: #D0B7F7; }
+.menu-root Button:active { background-color: #BDA0EF; }
+.menu-root Button:focus { border-color: #24234B; border-width: 4px; background-color: #FFD66B; color: #24234B; }
+.menu-root Button.primary { background-color: #773EE5; color: #FFF5DA; }
+.menu-root Button.primary:hover { background-color: #9259F3; }
+.menu-root Button.primary:focus { background-color: #5427B8; border-color: #D08E00; }
+.menu-root Button:disabled { background-color: #9E97B3; }
+.button-row { flex-direction: row; justify-content: space-between; }
+.button-row .minor { width: 48%; min-height: 46px; font-size: 19px; }
+.adventure-column { width: 49%; height: 590px; margin-left: 65px; align-items: center; justify-content: center; }
+.mission-sticker { align-self: flex-end; background-color: #FFF5DA; border-width: 3px; border-color: #24234B; border-radius: 16px; padding: 12px 22px; rotate: 5deg; margin-right: 10px; margin-bottom: 12px; }
+.menu-root .sticker-kicker { font-size: 14px; -unity-font-style: bold; color: #773EE5; }
+.menu-root .sticker-title { font-size: 24px; -unity-font-style: bold; }
+.portrait-disc { width: 385px; height: 385px; border-radius: 200px; background-color: #C6BAED; border-color: #24234B; border-width: 4px; align-items: center; justify-content: center; }
+.astronaut-art { width: 285px; height: 350px; background-image: url('../../../Sprites/UI/Art/astronaut.png'); -unity-background-scale-mode: scale-to-fit; rotate: -8deg; }
+.spark-one { left: -30px; top: 100px; width: 65px; height: 65px; rotate: -12deg; }
+.spark-two { right: -12px; top: 35px; width: 45px; height: 45px; }
+.alien-art { position: absolute; width: 145px; height: 145px; right: 5px; bottom: 100px; background-image: url('../../../Sprites/Enemies/BlobAlien/BlobAlien.png'); -unity-background-scale-mode: scale-to-fit; rotate: 8deg; }
+.mission-caption { margin-top: 26px; align-items: center; padding: 8px 16px; }
+.mission-caption Label { font-size: 21px; -unity-text-align: middle-center; }
+.mission-caption .caption-small { font-size: 18px; margin-top: 5px; }
+.footer { background-color: #B9D5E6; padding-top: 18px; padding-bottom: 18px; }
+.footer Label { font-size: 14px; color: #24234B; }
+.hidden { display: none; }
+.modal-backdrop { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(36,35,75,0.80); align-items: center; justify-content: center; }
+.modal-card { width: 760px; max-width: 90%; max-height: 88%; padding: 30px 38px; border-radius: 26px; border-color: #24234B; border-width: 4px; background-color: #FFF5DA; }
+.menu-root .modal-title { font-size: 39px; -unity-font-style: bold; margin-bottom: 18px; }
+.modal-scroll { flex-shrink: 1; }
+.modal-scroll Label { margin-bottom: 16px; font-size: 21px; }
+.modal-scroll .section-title { font-size: 23px; -unity-font-style: bold; color: #6632C6; margin-top: 8px; }
+.modal-scroll .control-line { padding: 10px 14px; background-color: #E4D9F5; border-radius: 10px; font-size: 20px; margin-bottom: 8px; }
+.modal-scroll .note { font-size: 17px; margin-top: 16px; }
+.menu-root Slider { margin: 15px 0; min-height: 40px; }
+.menu-root Slider .unity-base-field__label { min-width: 170px; font-size: 21px; }
+.menu-root Slider .unity-base-slider__tracker { height: 8px; background-color: #BDA0EF; }
+.menu-root Slider .unity-base-slider__dragger { background-color: #773EE5; width: 22px; height: 22px; border-radius: 12px; }
+.menu-root Toggle { margin: 15px 0; font-size: 21px; }
+.menu-root Toggle .unity-base-field__label { min-width: 230px; }
+.menu-root .value-label { font-size: 18px; -unity-text-align: middle-right; }
+.menu-root .status { font-size: 17px; margin: 6px 0; }
+.menu-root .home-status { position: absolute; bottom: 66px; left: 64px; max-width: 550px; font-size: 17px; background-color: #FFF5DA; border-radius: 10px; padding: 8px 14px; display: none; }
+.compact .wordmark { font-size: 85px; }
+.compact .adventure-column { margin-left: 35px; }
+.compact .portrait-disc { width: 330px; height: 330px; }
+.compact .astronaut-art { width: 245px; height: 300px; }
+.compact .home { padding: 0 50px; }

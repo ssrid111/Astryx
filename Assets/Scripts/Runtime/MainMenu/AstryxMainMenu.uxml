@@ -1,0 +1,77 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="AstryxMainMenu.uss" />
+  <ui:VisualElement name="main-menu" class="menu-root">
+    <ui:VisualElement class="space-art" picking-mode="Ignore">
+      <ui:VisualElement class="planet planet-back" />
+      <ui:VisualElement class="planet planet-front" />
+      <ui:VisualElement class="star star-one" /><ui:VisualElement class="star star-two" />
+      <ui:VisualElement class="star star-three" /><ui:VisualElement class="star star-four" />
+      <ui:VisualElement class="star star-five" /><ui:VisualElement class="star star-six" />
+      <ui:VisualElement class="orbit orbit-one" /><ui:VisualElement class="orbit orbit-two" />
+    </ui:VisualElement>
+    <ui:VisualElement class="top-bar">
+      <ui:Label text="A LITTLE ASTRONAUT. A BIG UNKNOWN." class="eyebrow" />
+      <ui:Label text="01 / THE POWER FAILURE" class="chapter" />
+    </ui:VisualElement>
+    <ui:VisualElement name="home" class="home">
+      <ui:VisualElement class="menu-column">
+        <ui:Label text="ASTRYX" class="wordmark" />
+        <ui:Label text="Lost in space. Guided by fate." class="tagline" />
+        <ui:VisualElement class="menu-card">
+          <ui:Label text="YOUR NEXT ADVENTURE" class="card-eyebrow" />
+          <ui:Button name="start-mission" text="START MISSION    →" class="primary" />
+          <ui:Button name="how-to-play" text="How to play" />
+          <ui:Button name="settings" text="Settings" />
+          <ui:VisualElement class="button-row">
+            <ui:Button name="credits" text="Credits" class="minor" />
+            <ui:Button name="quit" text="Quit" class="minor" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement class="adventure-column" picking-mode="Ignore">
+        <ui:VisualElement class="mission-sticker"><ui:Label text="LEVEL 01" class="sticker-kicker" /><ui:Label text="Restore the Power" class="sticker-title" /></ui:VisualElement>
+        <ui:VisualElement class="portrait-disc">
+          <ui:VisualElement name="astronaut-art" class="astronaut-art" />
+          <ui:VisualElement class="spark spark-one" /><ui:VisualElement class="spark spark-two" />
+        </ui:VisualElement>
+        <ui:VisualElement class="alien-art" />
+        <ui:VisualElement class="mission-caption"><ui:Label text="Repair the ship. Watch your oxygen." /></ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="footer"><ui:Label text="EXPLORE  /  REPAIR  /  SURVIVE" /><ui:Label text="Tab / Enter to navigate  •  Esc to return" /></ui:VisualElement>
+    <ui:VisualElement name="modal" class="modal-backdrop hidden">
+      <ui:VisualElement class="modal-card">
+        <ui:Label name="modal-title" class="modal-title" />
+        <ui:ScrollView name="modal-scroll" class="modal-scroll">
+          <ui:VisualElement name="controls-content" class="hidden">
+            <ui:Label text="A small mission. A strange companion." class="section-title" />
+            <ui:Label text="Find the repair cable, fix the power panel, and reach the exit. Keep an eye on your oxygen and the alien threat warning." />
+            <ui:Label text="W A S D    Move your astronaut" class="control-line" />
+            <ui:Label text="E                Interact with nearby objects" class="control-line" />
+            <ui:Label text="F5 / F9      Save / load room progress" class="control-line" />
+            <ui:Label text="Fate Roulette" class="section-title" />
+            <ui:Label text="One free spin per mission. Helpful and harmful outcomes take effect immediately. Read your result before returning to the ship." />
+            <ui:Label text="Save your progress regularly while exploring the ship." class="note" />
+          </ui:VisualElement>
+          <ui:VisualElement name="settings-content" class="hidden">
+            <ui:Label text="Make yourself at home." />
+            <ui:Slider name="volume" label="Master volume" low-value="0" high-value="100" value="100" />
+            <ui:Label name="volume-value" text="100%" class="value-label" />
+            <ui:Toggle name="reduce-motion" label="Reduce menu motion" />
+            <ui:Label text="Settings apply immediately for this session. Reduce motion affects the menu illustration." class="note" />
+          </ui:VisualElement>
+          <ui:VisualElement name="credits-content" class="hidden">
+            <ui:Label text="MADE TOGETHER" class="section-title" />
+            <ui:Label text="Astryx • SER 594 team project" />
+            <ui:Label text="UI design and reusable visual components&#10;Astryx Team" />
+            <ui:Label text="Gameplay, movement, systems, and integration&#10;The Astryx team" />
+          </ui:VisualElement>
+          <ui:VisualElement name="quit-content" class="hidden"><ui:Label text="Ready to leave the stars behind?" /><ui:Button name="confirm-quit" text="QUIT GAME" class="primary" /></ui:VisualElement>
+        </ui:ScrollView>
+        <ui:Label name="menu-status" class="status" />
+        <ui:Button name="back" text="BACK TO MENU" class="primary" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label name="home-status" class="home-status" />
+  </ui:VisualElement>
+</ui:UXML>
