@@ -19,7 +19,8 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     [SerializeField] OxygenCanister[] pickups;
     [Header("Scene objects")]
     [SerializeField] Transform decoderStation,beaconStation;
-    [SerializeField] GameObject decoderPopup,beaconPopup,crystalObject;
+    [SerializeField] GameObject decoderPopup,beaconPopup,crystalObject,installedCrystalVisual;
+    [SerializeField] TMP_Text decoderLabel,beaconLabel;
     [Header("Prefab-style puzzle panels")]
     [SerializeField] TMP_Text objective,filterStatus,beaconStatus,frequencyLabel;
     [SerializeField] Button[] filterButtons;
@@ -28,19 +29,33 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     [SerializeField] Slider frequencyDial;
     [SerializeField] RectTransform[] targetSignal,currentSignal;
     bool bandA,bandB,bandC,loading;
+    Collider2D pilotCollider, decoderFootprint, beaconFootprint;
+    string filterFeedback, beaconFeedback;
     public bool SignalClear=>bandA&&!bandB&&bandC;
     public bool CrystalCollected {get;private set;}
     public bool CrystalInstalled {get;private set;}
     public bool Complete {get;private set;}
-    public bool CanExplore=>!roomUI.IsMenuOpen&&!loading;
+    public bool CanExplore=>!roomUI.IsMenuOpen&&!loading&&!Complete&&fate.Oxygen>0;
     public bool Aligned=>CrystalInstalled&&Mathf.Abs(frequencyDial.value-64)<=2;
 
-    void Start(){Refresh();}
+    void Start()
+    {
+        pilotCollider = player.GetComponent<Collider2D>();
+        decoderFootprint = decoderStation.GetComponent<Collider2D>();
+        beaconFootprint = beaconStation.GetComponent<Collider2D>();
+        Refresh();
+    }
     void Update()
     {
-        if(!CanExplore||!Application.isFocused||Keyboard.current?.eKey.wasPressedThisFrame!=true)return;
-        if(crystalObject.activeSelf&&Near(crystalObject.transform)){CollectCrystal();return;}
-        if(Near(decoderStation))OpenDecoder();else if(Near(beaconStation))OpenBeacon();
+        if (Application.isFocused && Keyboard.current?.eKey.wasPressedThisFrame == true)
+            InteractNearby();
+    }
+    void InteractNearby()
+    {
+        if (!CanExplore) return;
+        if (crystalObject.activeSelf && NearCrystal()) CollectCrystal();
+        else if (NearStation(decoderStation, decoderFootprint)) OpenDecoder();
+        else if (NearStation(beaconStation, beaconFootprint)) OpenBeacon();
     }
     void LateUpdate()
     {
@@ -48,36 +63,63 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
         foreach(var pickup in pickups)if(pickup!=null)pickup.enabled=CanExplore&&!Complete;
         if(Complete&&!fate.IsPaused)fate.SetPaused(true);
         objective.text=Complete?"Distress call sent. Mission complete.":!fate.SpinUsed?"Spin Fate Roulette before using the stations.":
-            CrystalInstalled?"Tune Station 2 to the crystal signal and transmit.":CrystalCollected?"Take the Crystal to Station 2 and insert it.":"Use Station 1 to isolate the star signal.";
+            CrystalInstalled?"Tune Station 2 and transmit.":CrystalCollected?"Take the Crystal to Station 2.":
+            SignalClear?filterFeedback??"Collect the Crystal at Station 1.":"Use Station 1 to isolate the star signal.";
+        if (decoderLabel != null)
+            RefreshStationLabel(decoderLabel, "01 / SIGNAL ANALYZER", decoderStation, decoderFootprint);
+        if (beaconLabel != null)
+            RefreshStationLabel(beaconLabel, "02 / DISTRESS BEACON", beaconStation, beaconFootprint);
         Refresh();
     }
-    bool Near(Transform target)=>((Vector2)(player.transform.position-target.position)).sqrMagnitude<=2.25f;
-    public void BeginMission(){if(!fate.SpinUsed)roomUI.OpenRoulette();}
+    bool NearCrystal()
+    {
+        float reach = decoderFootprint != null ? 0.95f : 1.5f;
+        return ((Vector2)(player.transform.position - crystalObject.transform.position)).sqrMagnitude <= reach * reach;
+    }
+    bool NearStation(Transform station, Collider2D footprint)
+    {
+        if (footprint == null || pilotCollider == null)
+            return ((Vector2)(player.transform.position - station.position)).sqrMagnitude <= 2.25f;
+        ColliderDistance2D gap = footprint.Distance(pilotCollider);
+        return gap.isValid && gap.distance <= 0.32f;
+    }
+    void RefreshStationLabel(TMP_Text label, string title, Transform station, Collider2D footprint)
+    {
+        string text = title;
+        if (CanExplore && NearStation(station, footprint))
+            text += fate.EquipmentFailed ? " / OFFLINE" : " / E";
+        if (label.text != text) label.text = text;
+    }
+    public void BeginMission()
+    {
+        if (!fate.SpinUsed) roomUI.OpenRoulette();
+        else roomUI.CloseMenu();
+    }
     bool StationAvailable()
     {
         if(loading||Complete||fate.Oxygen<=0)return false;
         if(!fate.SpinUsed){roomUI.OpenRoulette();return false;}
         return !fate.EquipmentFailed;
     }
-    public void OpenDecoder(){if(StationAvailable())roomUI.OpenExternalMenu(decoderPopup);}
-    public void OpenBeacon(){if(StationAvailable())roomUI.OpenExternalMenu(beaconPopup);}
+    public void OpenDecoder(){if(StationAvailable()){filterFeedback=null;roomUI.OpenExternalMenu(decoderPopup);}}
+    public void OpenBeacon(){if(StationAvailable()){beaconFeedback=null;roomUI.OpenExternalMenu(beaconPopup);}}
     public void CloseStation()=>roomUI.CloseMenu();
-    public void ToggleBandA(){if(CanAdjust()){bandA=!bandA;Refresh();}}
-    public void ToggleBandB(){if(CanAdjust()){bandB=!bandB;Refresh();}}
-    public void ToggleBandC(){if(CanAdjust()){bandC=!bandC;Refresh();}}
+    public void ToggleBandA(){if(CanAdjust()){bandA=!bandA;filterFeedback=null;Refresh();}}
+    public void ToggleBandB(){if(CanAdjust()){bandB=!bandB;filterFeedback=null;Refresh();}}
+    public void ToggleBandC(){if(CanAdjust()){bandC=!bandC;filterFeedback=null;Refresh();}}
     bool CanAdjust()=>decoderPopup.activeInHierarchy&&!CrystalCollected&&!fate.EquipmentFailed&&fate.Oxygen>0;
     public void CollectCrystal()
     {
         if(!SignalClear||CrystalCollected||!fate.SpinUsed||fate.EquipmentFailed||fate.Oxygen<=0||loading)return;
-        if(!decoderPopup.activeInHierarchy&&!Near(crystalObject.transform))return;
-        if(!inventory.AddItem(CrystalItem)){filterStatus.text="Inventory full. Free an unlocked slot first.";return;}
-        CrystalCollected=true;crystalObject.SetActive(false);Refresh();
+        if(!decoderPopup.activeInHierarchy&&!NearCrystal())return;
+        if(!inventory.AddItem(CrystalItem)){filterFeedback="Inventory full. Free a slot.";Refresh();return;}
+        filterFeedback=null;CrystalCollected=true;crystalObject.SetActive(false);Refresh();
     }
     public void InstallCrystal()
     {
         if(!beaconPopup.activeInHierarchy||!CrystalCollected||CrystalInstalled||fate.EquipmentFailed||fate.Oxygen<=0||loading)return;
-        if(!inventory.UseItem(CrystalItem)){beaconStatus.text="The Crystal is missing or its inventory slot is locked.";return;}
-        CrystalInstalled=true;Refresh();
+        if(!inventory.UseItem(CrystalItem)){beaconFeedback="The Crystal is missing or its inventory slot is locked.";Refresh();return;}
+        beaconFeedback=null;CrystalInstalled=true;Refresh();
     }
     public void Tune(float value){Refresh();}
     public void Transmit()
@@ -100,14 +142,17 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
         filterButtons[2].GetComponentInChildren<TMP_Text>().text="BAND C / "+(bandC?"ON":"OFF");
         foreach(var button in filterButtons)button.interactable=!CrystalCollected&&!fate.EquipmentFailed&&fate.Oxygen>0;
         interference[0].enabled=!bandA;interference[1].enabled=bandB;interference[2].enabled=!bandC;
-        if(!CrystalCollected)crystalObject.SetActive(SignalClear);
+        bool crystalVisible = SignalClear && !CrystalCollected;
+        if (crystalObject.activeSelf != crystalVisible) crystalObject.SetActive(crystalVisible);
+        if (installedCrystalVisual != null && installedCrystalVisual.activeSelf != CrystalInstalled)
+            installedCrystalVisual.SetActive(CrystalInstalled);
         collectButton.interactable=SignalClear&&!CrystalCollected&&fate.SpinUsed&&!fate.EquipmentFailed;
-        filterStatus.text=CrystalCollected?"Crystal stored in your inventory. Use it at Station 2.":fate.HintActive?"HINT: A ON, B OFF, C ON.":SignalClear?"Clear signal found. Collect the Crystal.":"Keep the star. Remove the rings, waves, and diamond.";
+        filterStatus.text=filterFeedback??(CrystalCollected?"Crystal stored in your inventory. Use it at Station 2.":SignalClear?"Clear signal found. Collect the Crystal.":fate.HintActive?"HINT: A ON, B OFF, C ON.":"Keep the star. Remove the rings, waves, and diamond.");
         installButton.interactable=CrystalCollected&&!CrystalInstalled&&!fate.EquipmentFailed;
         frequencyDial.interactable=CrystalInstalled&&!Complete&&!fate.EquipmentFailed;
         transmitButton.interactable=Aligned&&!Complete&&!fate.EquipmentFailed;
         frequencyLabel.text=$"YOUR SIGNAL {frequencyDial.value:0} MHz / CRYSTAL 64 MHz";
-        beaconStatus.text=!CrystalInstalled?"Insert the Crystal from your inventory.":fate.EquipmentFailed?"Equipment failure: wait for the station to recover.":Aligned?"Signals aligned. Ready to transmit.":"Match the amber signal to the mint signal.";
+        beaconStatus.text=beaconFeedback??(fate.EquipmentFailed?"Equipment failure: wait for the station to recover.":!CrystalInstalled?"Insert the Crystal from your inventory.":Aligned?"Signals aligned. Ready to transmit.":"Match the amber signal to the mint signal.");
         for(int i=0;i<targetSignal.Length;i++)
         {
             float x=-360+i*(720f/(targetSignal.Length-1));float phase=i*.25f;

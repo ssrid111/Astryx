@@ -10,6 +10,7 @@ public sealed class InventoryBar : MonoBehaviour
     [SerializeField] TMP_Text[] labels;
     [SerializeField] RawImage[] icons;
     [SerializeField] Texture2D cableIcon, canisterIcon;
+    [SerializeField] bool fitIconAspect;
     [Header("Optional room component")]
     [SerializeField] string componentName,componentDescription;
     [SerializeField] Texture2D componentIcon;
@@ -96,9 +97,17 @@ public sealed class InventoryBar : MonoBehaviour
     void DrawSlot(int index, string label, Texture2D texture, bool locked)
     {
         labels[index].text = label;
-        icons[index].texture = texture;
-        icons[index].enabled = texture != null;
-        icons[index].color = new Color(1, 1, 1, locked ? 0.45f : 1f);
+        var icon = icons[index];
+        icon.texture = texture;
+        icon.enabled = texture != null;
+        icon.color = new Color(1, 1, 1, locked ? 0.45f : 1f);
+        if (fitIconAspect && texture != null)
+        {
+            Vector2 size = icon.rectTransform.rect.size;
+            float widthRatio = texture.width * size.y / (texture.height * Mathf.Max(1f, size.x));
+            icon.rectTransform.localScale = new Vector3(Mathf.Min(1f, widthRatio),
+                1f / Mathf.Max(1f, widthRatio), 1f);
+        }
     }
 
     void Inspect(int index)
