@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>Level 2 presentation and controls for the pattern terminal.</summary>
-public sealed class SwethaLevel2UI : MonoBehaviour
+public sealed partial class SwethaLevel2UI : MonoBehaviour
 {
     [SerializeField] GameObject brief, pause, complete, restartConfirm;
     [SerializeField] GameObject roomHud, puzzleContent, inventoryMenu;
@@ -100,7 +100,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     void Update()
     {
         var keyboard = Application.isFocused ? Keyboard.current : null;
-        if (started && keyboard?.escapeKey.wasPressedThisFrame == true)
+        if (!UsesToolkit && started && keyboard?.escapeKey.wasPressedThisFrame == true)
         {
             if (UsesSharedInventory && currentPopup == failure) return;
             if (UsesSharedInventory && currentPopup == sharedInventoryBar.Popup) ShowInventoryPopup(null);
@@ -111,7 +111,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             else if (puzzleOpen) ClosePuzzle();
             else OpenPause();
         }
-        if (!UsesSharedInventory && started && keyboard?.iKey.wasPressedThisFrame == true &&
+        if (!UsesToolkit && !UsesSharedInventory && started && keyboard?.iKey.wasPressedThisFrame == true &&
             (currentPopup == null || currentPopup == inventoryMenu))
         {
             if (currentPopup == inventoryMenu) CloseInventory(); else OpenInventory();
@@ -121,7 +121,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         if (UsesSharedInventory)
         {
             if (started && !game.Complete && oxygen.Oxygen <= 0 && currentPopup != failure) Show(failure);
-            if (CanExplore) sharedInventoryBar.HandleSlotHotkeys(keyboard);
+            if (CanExplore && !UsesToolkit) sharedInventoryBar.HandleSlotHotkeys(keyboard);
             RefreshOxygen();
         }
         if (game.Tick(Time.deltaTime)) { statusLabel.text = "Try another pair. Remember what you saw."; Refresh(); RestorePuzzleFocus(); }

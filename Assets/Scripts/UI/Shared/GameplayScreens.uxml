@@ -1,0 +1,58 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="GameplayTheme.uss" />
+  <ui:Template name="GameplayHUD" src="GameplayHUD.uxml" />
+  <ui:Template name="BlobThreat" src="../../Runtime/BlobUI/BlobThreat.uxml" />
+  <ui:VisualElement class="shared-content">
+    <ui:VisualElement name="vision-veil" class="vision-veil" picking-mode="Ignore" />
+    <ui:Instance template="GameplayHUD" class="hud-host" />
+    <ui:Instance template="BlobThreat" picking-mode="Ignore" />
+    <ui:VisualElement name="brief" class="overlay hidden"><ui:VisualElement class="panel modal">
+      <ui:Label name="brief-chapter" class="eyebrow" /><ui:Label name="brief-title" class="title" />
+      <ui:ScrollView class="gameplay-scroll"><ui:Label name="brief-description" class="body" /><ui:Label text="WASD / Move    E / Interact    I / Inventory    Esc / Pause" class="small" /></ui:ScrollView>
+      <ui:Button name="begin" text="ENTER THE ROOM" />
+    </ui:VisualElement></ui:VisualElement>
+    <ui:VisualElement name="inventory" class="overlay hidden"><ui:VisualElement class="panel modal">
+      <ui:Label name="inventory-heading" class="eyebrow" /><ui:Label text="Your inventory" class="title" />
+      <ui:ScrollView class="gameplay-scroll inventory-scroll"><ui:VisualElement name="inventory-grid" class="inventory-grid" /></ui:ScrollView>
+      <ui:Label name="inventory-detail" text="Select a slot to inspect its item." class="inventory-detail" />
+      <ui:VisualElement class="row gameplay-actions"><ui:Button name="use-item" text="USE OXYGEN CANISTER" /><ui:Button name="inventory-close" text="BACK" /></ui:VisualElement>
+    </ui:VisualElement></ui:VisualElement>
+    <ui:VisualElement name="pause" class="overlay hidden"><ui:VisualElement class="panel modal">
+      <ui:Label name="pause-chapter" class="eyebrow" /><ui:Label text="Mission paused" class="title" />
+      <ui:Button name="resume" text="RESUME" /><ui:Button name="restart" text="RESTART LEVEL" />
+      <ui:VisualElement name="save-actions" class="row gameplay-actions"><ui:Button name="save" text="SAVE GAME" /><ui:Button name="load" text="LOAD GAME" /></ui:VisualElement>
+      <ui:Label name="save-status" class="small" /><ui:Button name="menu" text="MAIN MENU" />
+    </ui:VisualElement></ui:VisualElement>
+    <ui:VisualElement name="confirm" class="overlay hidden"><ui:VisualElement class="panel modal">
+      <ui:Label text="RESTART LEVEL" class="eyebrow" /><ui:Label text="Start a fresh mission?" class="title" />
+      <ui:Label text="This resets this room, its puzzle progress, and its inventory. Other levels and saved files are unaffected." class="body" />
+      <ui:Button name="cancel-restart" text="KEEP PLAYING" /><ui:Button name="confirm-restart" text="RESTART LEVEL" />
+    </ui:VisualElement></ui:VisualElement>
+    <ui:VisualElement name="roulette" class="overlay hidden"><ui:VisualElement class="panel modal">
+      <ui:Label text="THE VOID DECIDES YOUR FATE" class="eyebrow" /><ui:Label text="Fate Roulette" class="title" />
+      <ui:ScrollView class="gameplay-scroll">
+        <ui:Label text="One free spin per mission. Effects apply immediately." class="body" />
+        <ui:VisualElement class="row shared-roulette">
+          <ui:VisualElement name="roulette-wheel" class="wheel" picking-mode="Ignore" />
+          <ui:VisualElement class="roulette-summary"><ui:Label name="result-type" class="small" /><ui:Label name="result-title" class="heading" /><ui:Label name="result-detail" class="body" /></ui:VisualElement>
+        </ui:VisualElement>
+      </ui:ScrollView>
+      <ui:VisualElement class="row gameplay-actions"><ui:Button name="spin" text="SPIN" /><ui:Button name="roulette-close" text="BACK TO ROOM" /></ui:VisualElement>
+    </ui:VisualElement></ui:VisualElement>
+    <ui:VisualElement name="puzzle" class="overlay hidden"><ui:VisualElement class="panel modal">
+      <ui:Label text="LEVEL 02 / PATTERN TERMINAL" class="eyebrow" /><ui:Label text="Match the signals" class="title" />
+      <ui:Label name="puzzle-stats" class="puzzle-stats" />
+      <ui:ScrollView class="gameplay-scroll"><ui:VisualElement name="pattern-grid" class="pattern-grid" /><ui:Label name="puzzle-status" class="body" /></ui:ScrollView>
+      <ui:VisualElement class="row gameplay-actions"><ui:Button name="puzzle-inventory" text="INVENTORY / I" /><ui:Button name="puzzle-pause" text="PAUSE" /><ui:Button name="puzzle-close" text="BACK TO ROOM" /></ui:VisualElement>
+    </ui:VisualElement></ui:VisualElement>
+    <ui:VisualElement name="complete" class="overlay hidden"><ui:VisualElement class="panel modal">
+      <ui:Label name="complete-chapter" class="eyebrow" /><ui:Label text="Mission complete!" class="title" />
+      <ui:Label name="complete-summary" class="body" /><ui:Button name="continue" text="CONTINUE" />
+      <ui:Button name="done-room" text="BACK TO ROOM" /><ui:Button name="done-menu" text="MAIN MENU" />
+    </ui:VisualElement></ui:VisualElement>
+    <ui:VisualElement name="failure" class="overlay hidden"><ui:VisualElement class="panel modal">
+      <ui:Label text="LIFE SUPPORT" class="eyebrow" /><ui:Label text="Out of oxygen" class="title" />
+      <ui:Label name="failure-detail" class="body" /><ui:Button name="failure-pause" text="MISSION MENU / LOAD SAVE" /><ui:Button name="retry" text="RESTART LEVEL" /><ui:Button name="failure-menu" text="MAIN MENU" />
+    </ui:VisualElement></ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

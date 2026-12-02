@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 233f24004c8844ffa39cb732db12c7af, type: 3}
+  m_Name: AstryxGameplayUI
+  m_EditorClassIdentifier: Assembly-CSharp::GameplayUIAssets
+  shell: {fileID: 9197481963319205126, guid: 065a0d08dbb35244992e8e0ae50b567d, type: 3}
+  screens: {fileID: 9197481963319205126, guid: 50371fc393c44e8a8213b854459b23cb, type: 3}
+  panelSettings: {fileID: 11400000, guid: 9099f443037c442b386e92a62bc9b466, type: 2}

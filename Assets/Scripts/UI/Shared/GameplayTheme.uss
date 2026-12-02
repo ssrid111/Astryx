@@ -1,0 +1,67 @@
+/* Shared layout and controls for all four levels. Visual assets and palette inherit Astryx.uss. */
+.shared-gameplay .modal { width: 1000px; max-width: 94%; max-height: 92%; padding: 22px 28px; }
+.shared-gameplay .modal .title { font-size: 34px; margin-bottom: 12px; }
+.shared-gameplay .modal .eyebrow { font-size: 16px; margin-bottom: 8px; }
+.shared-gameplay .modal .body { font-size: 21px; margin-bottom: 12px; }
+.shared-gameplay .modal .small { font-size: 16px; margin-top: 10px; margin-bottom: 8px; }
+.shared-gameplay .modal Button { min-height: 48px; font-size: 19px; padding: 8px 16px; margin: 6px; }
+.gameplay-scroll { flex-shrink: 1; }
+.shared-gameplay .steps { padding: 16px; margin-bottom: 14px; background-color: #E5DCF7; border-radius: 14px; }
+.shared-gameplay .gameplay-actions Button { flex-grow: 1; }
+.shared-gameplay .gameplay-status { min-height: 48px; -unity-text-align: middle-center; }
+.shared-gameplay .inventory-scroll { min-height: 210px; max-height: 370px; }
+.shared-gameplay .inventory-grid { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
+.shared-gameplay .inventory-cell { width: 31%; min-height: 134px; margin: 5px 1%; padding: 10px; background-color: #E5DCF7; border-color: var(--ink); border-width: 3px; border-radius: 14px; align-items: center; }
+.shared-gameplay .inventory-cell Label { font-size: 18px; margin-bottom: 4px; -unity-text-align: middle-center; }
+.shared-gameplay .inventory-cell .slot-number { font-size: 12px; align-self: flex-start; }
+.shared-gameplay .inventory-cell .slot-icon { width: 46px; height: 46px; margin-bottom: 8px; background-image: url('../../../Sprites/UI/Level2/diamond.png'); -unity-background-scale-mode: scale-to-fit; }
+.shared-gameplay .inventory-cell.locked { background-color: #F8D9DB; }
+.shared-gameplay .shared-hud { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.shared-gameplay .hud-top { position: absolute; left: 18px; right: 18px; top: 18px; align-items: stretch; }
+.shared-gameplay .hud-top .panel { padding: 12px 16px; }
+.shared-gameplay .hud-status { width: 22%; }
+.shared-gameplay .hud-objective { width: 49%; }
+.shared-gameplay .hud-effect { width: 26%; }
+.shared-gameplay .hud-top Label { margin-bottom: 4px; }
+.shared-gameplay .hud-top .eyebrow { font-size: 15px; }
+.shared-gameplay .hud-top .heading { font-size: 19px; }
+.shared-gameplay .hud-top .small { font-size: 15px; }
+.shared-gameplay .hud-top .oxygen-track { height: 12px; margin: 5px 0; }
+.shared-gameplay .hud-dock { position: absolute; left: 18px; right: 18px; bottom: 18px; padding: 8px 12px; }
+.shared-gameplay .hud-dock Button { font-size: 14px; min-height: 45px; padding: 6px 8px; margin: 4px; }
+.shared-gameplay .hud-dock .small { font-size: 14px; margin: 6px; -unity-text-align: middle-center; }
+.shared-gameplay .hud-actions { align-items: center; }
+.shared-gameplay .quick-inventory { flex-direction: row; flex-grow: 1; margin-right: 8px; }
+.shared-gameplay Button.quick-slot { width: 48px; height: 48px; min-height: 48px; margin: 2px; padding: 2px; background-color: #E5DCF7; color: var(--ink); border-width: 2px; border-radius: 9px; }
+.shared-gameplay .quick-slot Label { font-size: 12px; margin: 0; -unity-text-align: middle-center; }
+.shared-gameplay .quick-slot .slot-icon { width: 25px; height: 25px; align-self: center; margin: 0; -unity-background-scale-mode: scale-to-fit; }
+.shared-gameplay .inventory-cell .slot-icon { background-image: none; }
+.shared-gameplay .slot-icon.item-oxygen { background-image: url('../../../Sprites/UI/Art/oxygen.png'); }
+.shared-gameplay .slot-icon.item-cable { background-image: url('../../../Sprites/Props/RepairCable.png'); }
+.shared-gameplay .slot-icon.item-crystal { background-image: url('../../../Sprites/UI/Level2/diamond.png'); }
+.shared-gameplay .slot-icon.item-tool { background-image: url('../../../Sprites/UI/Art/tool.png'); }
+.shared-gameplay Button.inventory-cell { color: var(--ink); -unity-font-style: normal; }
+.shared-gameplay .inventory-cell.selected { border-color: #E19B00; }
+.shared-gameplay .inventory-detail { font-size: 18px; min-height: 40px; margin: 10px 0; }
+.shared-gameplay .vision-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: black; }
+.shared-gameplay .blob-warning { top: 150px; }
+.shared-gameplay .pattern-grid { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
+.shared-gameplay Button.pattern-card { width: 23%; min-height: 112px; margin: 5px 0; padding: 8px; align-items: center; }
+.shared-gameplay .pattern-card .card-art { width: 50px; height: 50px; -unity-background-scale-mode: scale-to-fit; }
+.shared-gameplay .pattern-card Label { font-size: 14px; margin: 4px 0; -unity-text-align: middle-center; color: var(--cream); }
+.shared-gameplay Button.pattern-card.face-up { background-color: #E5DCF7; }
+.shared-gameplay Button.pattern-card.matched { background-color: #A7E7CE; }
+.shared-gameplay .pattern-card.face-up Label { color: var(--ink); }
+.shared-gameplay .puzzle-stats { font-size: 19px; margin-bottom: 10px; }
+.shared-gameplay .roulette-summary { padding: 20px; margin: 10px 0; background-color: #E5DCF7; border-radius: 14px; }
+.shared-content { flex-grow: 1; }
+.shared-gameplay .shared-roulette .wheel { width: 230px; height: 230px; flex-shrink: 0; margin-right: 20px; }
+.shared-gameplay .shared-roulette .roulette-summary { flex-grow: 1; width: 60%; }
+
+.shared-gameplay .pattern-card Label.question { font-size: 36px; }
+
+.shared-gameplay .hud-host { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+
+.shared-gameplay .hud-top .panel { height: 120px; }
+.shared-gameplay #pause-open { width: 78px; min-width: 78px; min-height: 45px; font-size: 14px; padding: 6px 8px; align-self: center; }
+.shared-gameplay .modal Button.inventory-cell { height: 134px; min-height: 134px; margin: 5px 1%; padding: 10px; }

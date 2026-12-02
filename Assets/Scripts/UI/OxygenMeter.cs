@@ -8,6 +8,8 @@ public sealed class OxygenMeter : MonoBehaviour
     [SerializeField] Image fill;
     [SerializeField, Range(0, 100)] float lowOxygenThreshold = 25f;
 
+    public string StatusText=>statusLabel.text;
+
     public void Show(float oxygenPercent)
     {
         percentageLabel.text = $"OXYGEN  {Mathf.RoundToInt(oxygenPercent)}%";

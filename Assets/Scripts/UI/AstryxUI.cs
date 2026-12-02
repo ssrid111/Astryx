@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public sealed class AstryxUI : MonoBehaviour
+public sealed partial class AstryxUI : MonoBehaviour
 {
     [Header("Room systems")]
     [SerializeField] PlayerInventory playerInventory;
@@ -63,7 +63,7 @@ public sealed class AstryxUI : MonoBehaviour
     void LateUpdate()
     {
         var keyboard = Keyboard.current;
-        if (Application.isFocused && keyboard != null)
+        if (!UsesToolkit && Application.isFocused && keyboard != null)
         {
             if (keyboard.escapeKey.wasPressedThisFrame)
             {

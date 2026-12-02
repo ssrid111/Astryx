@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="shared-hud" class="shared-hud">
+    <ui:VisualElement class="row hud-top">
+      <ui:VisualElement class="panel hud-status">
+        <ui:Label name="survival-title" text="OXYGEN" class="eyebrow" />
+        <ui:VisualElement name="survival-track" class="oxygen-track"><ui:VisualElement name="survival-fill" class="oxygen-fill" /></ui:VisualElement>
+        <ui:Label name="survival-detail" text="STABLE" class="small" />
+      </ui:VisualElement>
+      <ui:VisualElement class="panel hud-objective">
+        <ui:Label name="chapter-title" class="eyebrow" />
+        <ui:Label name="objective" class="heading" />
+      </ui:VisualElement>
+      <ui:VisualElement class="panel hud-effect">
+        <ui:Label name="effect-title" text="FATE STATUS" class="eyebrow" />
+        <ui:Label name="effect-detail" class="small" text="No active fate modifier" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="panel hud-dock">
+      <ui:VisualElement class="row hud-actions">
+        <ui:VisualElement name="quick-inventory" class="quick-inventory" />
+        <ui:Button name="inventory-open" text="INVENTORY / I" />
+        <ui:Button name="fate-open" text="FATE ROULETTE" />
+        <ui:Button name="decoder-open" text="01 / FILTERS" class="hidden" />
+        <ui:Button name="beacon-open" text="02 / BEACON" class="hidden" />
+        <ui:Button name="mission-next" text="CONTINUE" class="hidden" />
+        <ui:Button name="pause-open" text="PAUSE" />
+      </ui:VisualElement>
+      <ui:Label name="room-notice" class="small" text="WASD / Move    E / Interact    I / Inventory" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
