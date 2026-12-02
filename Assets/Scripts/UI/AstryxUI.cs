@@ -19,6 +19,7 @@ public sealed class AstryxUI : MonoBehaviour
     [Header("Canvas")]
     [SerializeField] GameObject hud, brief, roulette, pause, complete, failure, threat;
     [SerializeField] GameObject readingPanel;
+    [SerializeField] GameObject acknowledgmentPanel;
     [SerializeField] CanvasGroup hudInput;
     [SerializeField] OxygenMeter oxygenMeter;
     // The Level 2 editor builder reads this reference to reuse its font.
@@ -38,6 +39,7 @@ public sealed class AstryxUI : MonoBehaviour
     public void OpenExternalMenu(GameObject panel)=>Show(panel);
 
     GameObject currentMenu;
+    float? acknowledgmentTimeScale;
     PlayerMovement suspendedMovement;
     bool ReadingPanelOpen => readingPanel != null && currentMenu == readingPanel;
     bool completedShown;
@@ -88,7 +90,7 @@ public sealed class AstryxUI : MonoBehaviour
     void Refresh()
     {
         float oxygen = fate.Oxygen;
-        oxygenMeter.Show(oxygen, ReadingPanelOpen);
+        oxygenMeter.Show(oxygen, ReadingPanelOpen || acknowledgmentTimeScale.HasValue);
         modifier.text = fate.EquipmentFailed ? "Equipment failure"
             : fate.VisibilityMultiplier < 1 ? "Reduced visibility"
             : fate.Immunity ? "Immunity ready"
@@ -158,6 +160,33 @@ public sealed class AstryxUI : MonoBehaviour
             Show(readingPanel);
     }
 
+    public bool TryOpenAcknowledgment()
+    {
+        if (acknowledgmentPanel == null || currentMenu != null || fate.Oxygen <= 0f || exitDoor.IsDemoCompleted)
+            return false;
+
+        acknowledgmentTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        Show(acknowledgmentPanel);
+        return true;
+    }
+
+    public void AcknowledgeWarning()
+    {
+        if (!acknowledgmentTimeScale.HasValue) return;
+        ReleaseAcknowledgmentPause();
+        CloseMenu();
+    }
+
+    void OnDisable() => ReleaseAcknowledgmentPause();
+
+    void ReleaseAcknowledgmentPause()
+    {
+        if (!acknowledgmentTimeScale.HasValue) return;
+        Time.timeScale = acknowledgmentTimeScale.Value;
+        acknowledgmentTimeScale = null;
+    }
+
     public void OpenRoulette() { RefreshRoulette(); Show(roulette); }
 
 #if UNITY_EDITOR
@@ -181,10 +210,12 @@ public sealed class AstryxUI : MonoBehaviour
 
     void Show(GameObject menu)
     {
+        bool acknowledging = acknowledgmentTimeScale.HasValue;
+        if (acknowledging && menu != acknowledgmentPanel) return;
         if (currentMenu != null) currentMenu.SetActive(false);
         currentMenu = menu;
         bool reading = ReadingPanelOpen;
-        hud.SetActive(menu == null || menu == inventoryBar.Popup || menu == roulette || reading);
+        hud.SetActive(menu == null || menu == inventoryBar.Popup || menu == roulette || reading || acknowledging);
         inventoryBar.gameObject.SetActive(!reading);
         hudInput.alpha = reading ? .55f : 1f;
         hudInput.interactable = menu == null;
@@ -201,7 +232,7 @@ public sealed class AstryxUI : MonoBehaviour
         }
         if (menu != null) menu.SetActive(true);
         fate.SetPaused(menu != null);
-        oxygenMeter.Show(fate.Oxygen, reading);
+        oxygenMeter.Show(fate.Oxygen, reading || acknowledging);
         var first = (menu ?? hud).GetComponentInChildren<Button>();
         eventSystem.SetSelectedGameObject(first != null ? first.gameObject : null);
         UpdateThreat();

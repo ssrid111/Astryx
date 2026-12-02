@@ -57,6 +57,7 @@ public class BlobAlienController : MonoBehaviour
     private Vector3 spawnPosition;
 
     public BlobThreatUI.ThreatState State => shownState;
+    public event System.Action Appeared;
 
     private void Awake()
     {
@@ -91,6 +92,8 @@ public class BlobAlienController : MonoBehaviour
             appeared   = true;
             sr.enabled = true;
             Debug.Log("[ALIEN] The blob alien has appeared.");
+            Appeared?.Invoke();
+            if (fate != null && fate.IsPaused) return;
         }
 
         if (cooldown > 0f) cooldown -= Time.deltaTime;

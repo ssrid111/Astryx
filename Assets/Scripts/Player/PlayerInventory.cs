@@ -1,13 +1,23 @@
 using UnityEngine;
 
-// Minimal demo inventory. Later, save/load can capture HasRepairCable.
 public class PlayerInventory : MonoBehaviour
 {
-    public bool HasRepairCable { get; private set; }
+    public const string RepairCableItem = "Repair cable";
+
+    [SerializeField] private InventorySystem sharedInventory;
+    private bool legacyHasRepairCable;
+
+    public bool HasRepairCable => sharedInventory != null
+        ? sharedInventory.HasItem(RepairCableItem) : legacyHasRepairCable;
 
     public void RestoreState(bool hasRepairCable)
     {
-        HasRepairCable = hasRepairCable;
+        if (sharedInventory == null)
+            legacyHasRepairCable = hasRepairCable;
+        else if (hasRepairCable)
+            sharedInventory.RestoreRepairCable();
+        else
+            sharedInventory.RemoveItem(RepairCableItem);
     }
 
     public bool TryCollectRepairCable()
@@ -15,7 +25,8 @@ public class PlayerInventory : MonoBehaviour
         if (HasRepairCable)
             return false;
 
-        HasRepairCable = true;
+        if (sharedInventory != null && !sharedInventory.AddItem(RepairCableItem)) return false;
+        legacyHasRepairCable = sharedInventory == null;
         Debug.Log("Cable recogido. Ya puedes reparar el panel.", this);
         return true;
     }
@@ -25,7 +36,8 @@ public class PlayerInventory : MonoBehaviour
         if (!HasRepairCable)
             return false;
 
-        HasRepairCable = false;
+        if (sharedInventory != null) return sharedInventory.UseItem(RepairCableItem);
+        legacyHasRepairCable = false;
         return true;
     }
 }

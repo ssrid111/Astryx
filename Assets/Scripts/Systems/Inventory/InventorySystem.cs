@@ -83,7 +83,7 @@ public class InventorySystem : MonoBehaviour
     public void LockSlot()
     {
         foreach (var s in slots)
-            if (!s.isLocked)
+            if (!s.isLocked && s.itemName != PlayerInventory.RepairCableItem)
             {
                 s.isLocked = true;
                 Debug.Log($"[INVENTORY] Slot LOCKED (RESOURCE LOSS). Locked: {LockedCount}/{SlotCount}");
@@ -113,6 +113,14 @@ public class InventorySystem : MonoBehaviour
         foreach (var s in saved)
             slots.Add(new Slot { itemName = s.itemName ?? "", isLocked = s.isLocked });
         Debug.Log($"[INVENTORY] Restored {SlotCount} slots. Locked: {LockedCount}");
+    }
+
+    public void RestoreRepairCable()
+    {
+        if (HasItem(PlayerInventory.RepairCableItem) || AddItem(PlayerInventory.RepairCableItem)) return;
+
+        // Older saves could carry a cable alongside a full slot inventory.
+        slots.Add(new Slot { itemName = PlayerInventory.RepairCableItem });
     }
 
     [ContextMenu("Test Lock Slot")]   private void TestLock() => LockSlot();

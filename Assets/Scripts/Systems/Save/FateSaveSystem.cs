@@ -28,6 +28,7 @@ public class FateSaveData
     public float  puzzleTimeRemaining;
     public bool   puzzleTimerStopped;
     public InventorySystem.Slot[] inventorySlots;
+    public bool supportsSharedRepairCable;
     public string activeOutcome;
     public bool   spinUsed;
     public bool   immunity;
@@ -37,6 +38,7 @@ public class FateSaveData
     public bool[] canistersCollected;
 }
 
+[DefaultExecutionOrder(10)]
 public class FateSaveSystem : MonoBehaviour
 {
     public const int CurrentVersion = 1;
@@ -82,6 +84,7 @@ public class FateSaveSystem : MonoBehaviour
             puzzleTimeRemaining = puzzleTimer != null ? puzzleTimer.TimeRemaining : 0f,
             puzzleTimerStopped  = puzzleTimer != null && puzzleTimer.IsStopped,
             inventorySlots      = slots.ToArray(),
+            supportsSharedRepairCable = true,
             activeOutcome       = fate != null ? fate.ActiveOutcome ?? "" : "",
             spinUsed            = fate != null && fate.SpinUsed,
             immunity            = fate != null && fate.Immunity,
@@ -99,7 +102,12 @@ public class FateSaveSystem : MonoBehaviour
         if (fate != null)
             fate.RestoreState(data.oxygen, data.activeOutcome, data.spinUsed,
                               data.immunity, data.hintActive, data.hazardActive);
-        if (inventory != null)   inventory.RestoreSlots(data.inventorySlots);
+        if (inventory != null)
+        {
+            bool restoreLegacyCable = !data.supportsSharedRepairCable && inventory.HasItem(PlayerInventory.RepairCableItem);
+            inventory.RestoreSlots(data.inventorySlots);
+            if (restoreLegacyCable) inventory.RestoreRepairCable();
+        }
         if (puzzleTimer != null) puzzleTimer.RestoreState(data.puzzleTimeRemaining, data.puzzleTimerStopped,
                                                           fate != null && fate.IsPaused);
         if (room != null)        room.RestoreState(data.roomComplete);
