@@ -55,7 +55,7 @@
             <ui:Label text="Toggle the signal filters until only the star remains. Collect the Frequency Crystal, install it at the beacon, align the waves with the dial, and transmit." />
             <ui:Label text="W A S D     Move your astronaut" class="control-line" />
             <ui:Label text="E                  Interact with nearby objects" class="control-line" />
-            <ui:Label text="I                   Inventory in Level 4" class="control-line" />
+            <ui:Label text="I                   Inventory in every level" class="control-line" />
             <ui:Label text="Esc              Close a popup / pause" class="control-line" />
             <ui:Label text="Click cards to reveal them. Open Inventory to inspect collected items in a grid." class="note" />
           </ui:VisualElement>

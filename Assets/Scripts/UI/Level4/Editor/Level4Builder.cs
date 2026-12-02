@@ -51,14 +51,10 @@ public static class Level4Builder
         Ref("decoderStation",Station("Signal Filter Station",new Vector2(-3.5f,.5f),new Color32(145,229,198,255),"01 / SIGNAL FILTERS"));
         Ref("beaconStation",Station("Distress Beacon Station",new Vector2(3.5f,.5f),new Color32(255,210,118,255),"02 / DISTRESS BEACON"));
         var door=roots.SelectMany(r=>r.GetComponentsInChildren<ExitDoor>(true)).First();Ref("exit",door.transform);Ref("exitRenderer",door.GetComponent<SpriteRenderer>());Ref("openDoor",AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Props/DoorOpen.png"));
-        var sounds=new GameObject("Level 4 Audio");var ambient=sounds.AddComponent<AudioSource>();ambient.clip=Clip("Space_Ambient_Loop");ambient.loop=true;ambient.playOnAwake=true;ambient.volume=.2f;ambient.spatialBlend=0;
-        var effects=sounds.AddComponent<AudioSource>();effects.playOnAwake=false;effects.spatialBlend=0;Ref("effects",effects);
-        Ref("pickupClip",Clip("Item_Pickup"));Ref("correctClip",Clip("Positive_Outcome"));Ref("successClip",Clip("Puzzle_Success"));Ref("wrongClip",Clip("Negative_Outcome"));Ref("doorClip",Clip("Door_Opening"));Ref("completeClip",Clip("Mission_Complete"));
         data.ApplyModifiedPropertiesWithoutUndo();EditorSceneManager.SaveScene(scene,ScenePath);
         EditorBuildSettings.scenes=EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath).Concat(new[]{new EditorBuildSettingsScene(ScenePath,true)}).ToArray();
         Debug.Log("LEVEL4 UI TOOLKIT BUILD COMPLETE: shared Astryx UXML shell, USS theme and Panel Settings wired; legacy Canvas disabled.");
     }
-    static AudioClip Clip(string name)=>AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/"+name+".wav");
     static Transform Station(string name,Vector2 position,Color tint,string caption)
     {
         var go=new GameObject(name);go.transform.position=position;var sr=go.AddComponent<SpriteRenderer>();sr.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Props/PanelRepaired.png");sr.color=tint;sr.sortingOrder=5;go.transform.localScale=Vector3.one*.7f;

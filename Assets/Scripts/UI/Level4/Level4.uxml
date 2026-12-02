@@ -1,26 +1,14 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="../Shared/GameplayTheme.uss" />
   <Style src="Level4.uss" />
+  <ui:Template name="GameplayHUD" src="../Shared/GameplayHUD.uxml" />
   <ui:VisualElement class="level4-content">
-    <ui:VisualElement name="level4-hud" class="level4-hud">
-      <ui:VisualElement class="panel level4-objective">
-        <ui:Label text="LEVEL 04 / REPAIR THE DISTRESS BEACON" class="eyebrow" />
-        <ui:Label name="objective" class="heading" />
-      </ui:VisualElement>
-      <ui:VisualElement class="panel level4-dock">
-        <ui:VisualElement class="row">
-          <ui:Button name="decoder-open" text="01 / SIGNAL FILTERS" />
-          <ui:Button name="beacon-open" text="02 / DISTRESS BEACON" />
-          <ui:Button name="inventory-open" text="INVENTORY / I" />
-          <ui:Button name="pause-open" text="PAUSE" />
-        </ui:VisualElement>
-        <ui:Label name="room-notice" class="small" text="WASD / Move    E / Interact    I / Inventory" />
-      </ui:VisualElement>
-    </ui:VisualElement>
+    <ui:Instance template="GameplayHUD" class="hud-host" />
     <ui:VisualElement name="brief" class="overlay hidden">
       <ui:VisualElement class="panel modal">
         <ui:Label text="LEVEL 04 / ASTRYX" class="eyebrow" />
         <ui:Label text="Repair the Distress Beacon" class="title" />
-        <ui:ScrollView class="level4-scroll">
+        <ui:ScrollView class="gameplay-scroll">
           <ui:Label text="A rescue ship needs a clear signal." class="body" />
           <ui:VisualElement class="steps">
             <ui:Label text="01   Toggle the filters until only the star remains. Collect the Frequency Crystal." class="body" />
@@ -35,7 +23,7 @@
       <ui:VisualElement class="panel modal">
         <ui:Label text="STATION 01 / SIGNAL FILTERS" class="eyebrow" />
         <ui:Label text="Isolate the distress signal" class="title" />
-        <ui:ScrollView class="level4-scroll">
+        <ui:ScrollView class="gameplay-scroll">
           <ui:Label text="Keep the five-point star. Remove the overlapping shapes." class="body" />
           <ui:VisualElement class="signal-monitor">
             <ui:VisualElement class="signal-icon signal-star" picking-mode="Ignore" />
@@ -43,14 +31,14 @@
             <ui:VisualElement name="noise-wave" class="signal-icon noise-wave" picking-mode="Ignore" />
             <ui:VisualElement name="noise-diamond" class="signal-icon noise-diamond" picking-mode="Ignore" />
           </ui:VisualElement>
-          <ui:Label name="filter-status" class="body level4-status" />
+          <ui:Label name="filter-status" class="body gameplay-status" />
           <ui:VisualElement class="row filter-row">
             <ui:Button name="filter-0" text="BAND A / OFF" />
             <ui:Button name="filter-1" text="BAND B / OFF" />
             <ui:Button name="filter-2" text="BAND C / OFF" />
           </ui:VisualElement>
         </ui:ScrollView>
-        <ui:VisualElement class="row level4-actions">
+        <ui:VisualElement class="row gameplay-actions">
           <ui:Button name="collect" text="COLLECT FREQUENCY CRYSTAL" />
           <ui:Button name="decoder-close" text="BACK TO ROOM" />
         </ui:VisualElement>
@@ -60,15 +48,15 @@
       <ui:VisualElement class="panel modal">
         <ui:Label text="STATION 02 / DISTRESS BEACON" class="eyebrow" />
         <ui:Label text="Tune the distress beacon" class="title" />
-        <ui:ScrollView class="level4-scroll">
+        <ui:ScrollView class="gameplay-scroll">
           <ui:Button name="install" text="INSERT FREQUENCY CRYSTAL" />
           <ui:Label text="PURPLE / CRYSTAL SIGNATURE     MINT DASHES / YOUR SIGNAL" class="small wave-legend" />
           <ui:VisualElement name="waveform" class="waveform" picking-mode="Ignore" />
           <ui:Label name="frequency-label" class="heading frequency-label" />
           <ui:SliderInt name="frequency" label="Frequency" low-value="0" high-value="100" value="20" />
-          <ui:Label name="beacon-status" class="body level4-status" />
+          <ui:Label name="beacon-status" class="body gameplay-status" />
         </ui:ScrollView>
-        <ui:VisualElement class="row level4-actions">
+        <ui:VisualElement class="row gameplay-actions">
           <ui:Button name="transmit" text="TRANSMIT DISTRESS CALL" />
           <ui:Button name="beacon-close" text="BACK TO ROOM" />
         </ui:VisualElement>
@@ -78,7 +66,7 @@
       <ui:VisualElement class="panel modal">
         <ui:Label name="inventory-heading" class="eyebrow" />
         <ui:Label text="Your inventory" class="title" />
-        <ui:ScrollView class="level4-scroll inventory-scroll"><ui:VisualElement name="inventory-grid" class="inventory-grid" /></ui:ScrollView>
+        <ui:ScrollView class="gameplay-scroll inventory-scroll"><ui:VisualElement name="inventory-grid" class="inventory-grid" /></ui:ScrollView>
         <ui:Label text="The Frequency Crystal moves into the beacon when installed." class="small" />
         <ui:Button name="inventory-close" text="BACK" />
       </ui:VisualElement>

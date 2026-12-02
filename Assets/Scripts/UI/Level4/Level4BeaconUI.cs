@@ -12,15 +12,14 @@ public sealed class Level4BeaconUI : MonoBehaviour
     [SerializeField] SpriteRenderer exitRenderer;
     [SerializeField] Sprite openDoor;
     [SerializeField] VisualTreeAsset levelLayout;
-    [SerializeField] AudioSource effects;
-    [SerializeField] AudioClip pickupClip,correctClip,successClip,wrongClip,doorClip,completeClip;
     DistressBeaconPuzzle puzzle;
     VisualElement root;
     BeaconWaveform waveform;
     string screen,inventoryReturn;
     bool started,loading;
     float noticeUntil;
-    int lastBackFrame=-1;
+    int lastBackFrame=-1, selectedInventory=-1;
+    InventoryTiles inventoryTiles,quickTiles;
     public DistressBeaconPuzzle Puzzle=>puzzle;
     public bool CanExplore=>started&&screen==null&&!loading;
     public string CurrentScreen=>screen;
@@ -32,10 +31,13 @@ public sealed class Level4BeaconUI : MonoBehaviour
         root=document.rootVisualElement.Q("stage");
         if(root==null||levelLayout==null){Debug.LogError("Assign the shared Astryx UXML shell and Level 4 layout.",this);enabled=false;return;}
         // The shared shell owns the stylesheet. Remove demo screens and bind real Level 4 data.
-        root.Clear();root.AddToClassList("live-world");root.AddToClassList("backend-connected");root.AddToClassList("level4");
+        root.Clear();root.AddToClassList("live-world");root.AddToClassList("backend-connected");root.AddToClassList("level4");root.AddToClassList("shared-gameplay");
         levelLayout.CloneTree(root);root[0].style.flexGrow=1;root.focusable=true;
+        root.Q("fate-open").AddToClassList("hidden");root.Q("decoder-open").RemoveFromClassList("hidden");root.Q("beacon-open").RemoveFromClassList("hidden");
+        inventoryTiles=new InventoryTiles(root.Q("inventory-grid"),false,index=>{selectedInventory=index;Refresh();root.Q<Button>("inventory-close").Focus();});
+        quickTiles=new InventoryTiles(root.Q("quick-inventory"),true,index=>{selectedInventory=index;OpenInventory();});
         waveform=new BeaconWaveform();root.Q("waveform").Add(waveform);
-        Bind("begin",Begin);Bind("decoder-open",OpenDecoder);Bind("beacon-open",OpenBeacon);Bind("inventory-open",OpenInventory);Bind("pause-open",OpenPause);
+        Bind("mission-next",ReturnToMenu);Bind("begin",Begin);Bind("decoder-open",OpenDecoder);Bind("beacon-open",OpenBeacon);Bind("inventory-open",OpenInventory);Bind("pause-open",OpenPause);
         Bind("decoder-close",ClosePopup);Bind("beacon-close",ClosePopup);Bind("inventory-close",CloseInventory);Bind("resume",ClosePopup);
         Bind("restart",()=>Show("confirm"));Bind("menu",ReturnToMenu);Bind("done-room",ClosePopup);Bind("done-menu",ReturnToMenu);
         Bind("cancel-restart",OpenPause);Bind("confirm-restart",RestartLevel);Bind("collect",CollectCrystal);Bind("install",InstallCrystal);Bind("transmit",Transmit);
@@ -78,27 +80,27 @@ public sealed class Level4BeaconUI : MonoBehaviour
     public void ClosePopup(){if(!loading){Show(null);Refresh();}}
     public void OpenInventory(){if(!started||loading)return;inventoryReturn=screen;Show("inventory");Refresh();}
     public void CloseInventory(){Show(inventoryReturn);inventoryReturn=null;Refresh();}
-    public void ToggleFilter(int index){if(screen!="decoder"||loading||!puzzle.ToggleFilter(index))return;Play(correctClip);Refresh();}
+    public void ToggleFilter(int index){if(screen!="decoder"||loading||!puzzle.ToggleFilter(index))return;Refresh();}
     public void CollectCrystal()
     {
         if(screen!="decoder"||loading||!puzzle.SignalClear||puzzle.CrystalCollected)return;
-        if(!inventory.AddItem(CrystalItem)){Label("filter-status","Inventory full. Free a slot before collecting the crystal.");Play(wrongClip);return;}
-        puzzle.CollectCrystal();Play(pickupClip);Refresh();root.Q<Button>("decoder-close").Focus();
+        if(!inventory.AddItem(CrystalItem)){Label("filter-status","Inventory full. Free a slot before collecting the crystal.");return;}
+        puzzle.CollectCrystal();Refresh();root.Q<Button>("decoder-close").Focus();
     }
     public void InstallCrystal()
     {
         if(screen!="beacon"||loading||puzzle.CrystalInstalled)return;
         if(!puzzle.CrystalCollected||!inventory.UseItem(CrystalItem))
-        {Label("beacon-status","A usable Frequency Crystal is required. Solve Station 1 and check your inventory.");Play(wrongClip);return;}
-        puzzle.InstallCrystal();Play(pickupClip);Refresh();root.Q<SliderInt>("frequency").Focus();
+        {Label("beacon-status","A usable Frequency Crystal is required. Solve Station 1 and check your inventory.");return;}
+        puzzle.InstallCrystal();Refresh();root.Q<SliderInt>("frequency").Focus();
     }
     public void Tune(int value){if(screen=="beacon"&&!loading&&puzzle.Tune(value))Refresh();}
     public void Transmit()
     {
         if(screen!="beacon"||loading||!puzzle.Transmit())
-        {if(screen=="beacon"){Label("beacon-status","Align the waves before transmitting.");Play(wrongClip);}return;}
+        {if(screen=="beacon"){Label("beacon-status","Align the waves before transmitting.");}return;}
         if(exitRenderer!=null)exitRenderer.sprite=openDoor;
-        Play(successClip);Play(doorClip);Play(completeClip);Refresh();Show("complete");
+        Refresh();Show("complete");
     }
     public void RestartLevel()=>Load(AstryxSceneFlow.LevelFour);
     public void ReturnToMenu()=>Load(AstryxSceneFlow.MenuScene);
@@ -112,12 +114,12 @@ public sealed class Level4BeaconUI : MonoBehaviour
     {
         screen=page;
         foreach(string name in new[]{"brief","decoder","beacon","inventory","pause","complete","confirm"})root.Q(name).EnableInClassList("hidden",name!=page);
-        root.Q("level4-hud").EnableInClassList("hidden",!started||page!=null);player.enabled=CanExplore;
+        root.Q("shared-hud").EnableInClassList("hidden",!started||page!=null);player.enabled=CanExplore;
         FocusFirst();
     }
     void FocusFirst()
     {
-        var container=root.Q(screen??"level4-hud");
+        var container=root.Q(screen??"shared-hud");
         var button=container.Query<Button>().ToList().Find(b=>b.enabledInHierarchy&&b.resolvedStyle.display!=DisplayStyle.None);
         if(button!=null)button.Focus();else root.Focus();
     }
@@ -135,17 +137,14 @@ public sealed class Level4BeaconUI : MonoBehaviour
         root.Q<Button>("transmit").SetEnabled(puzzle.Aligned&&!puzzle.Transmitted);
         Label("frequency-label",$"YOUR SIGNAL {puzzle.Frequency} MHz / CRYSTAL {DistressBeaconPuzzle.TargetFrequency} MHz");waveform.SetFrequency(puzzle.Frequency);
         Label("beacon-status",puzzle.Transmitted?"Distress signal transmitted. The exit is open.":!puzzle.CrystalInstalled?"Insert the crystal from your inventory to activate the dial.":puzzle.Aligned?"Waves aligned. Ready to transmit.":"Move the dial until the dashed mint wave matches the purple wave.");
-        var grid=root.Q("inventory-grid");grid.Clear();int used=0;
-        for(int i=0;i<inventory.SlotCount;i++)
-        {
-            var slot=inventory.Slots[i];if(!slot.IsEmpty)used++;
-            var cell=new VisualElement();cell.AddToClassList("inventory-cell");cell.EnableInClassList("locked",slot.isLocked);
-            var number=new Label((i+1).ToString("00"));number.AddToClassList("slot-number");cell.Add(number);
-            if(!slot.IsEmpty){var icon=new VisualElement();icon.AddToClassList("slot-icon");cell.Add(icon);}
-            cell.Add(new Label(slot.IsEmpty?"Empty":slot.itemName));if(slot.isLocked)cell.Add(new Label("LOCKED"));grid.Add(cell);
-        }
-        Label("inventory-heading",$"EQUIPMENT / {used} OF {inventory.SlotCount} SLOTS");
+        var entries=GameplayInventoryEntry.Read(inventory);int used=0;foreach(var entry in entries)if(!entry.Empty)used++;
+        inventoryTiles.Refresh(entries,selectedInventory);quickTiles.Refresh(entries);
+        Label("inventory-heading",$"EQUIPMENT / {used} OF {entries.Count} SLOTS");
+        Label("chapter-title","LEVEL 04 / DISTRESS BEACON");
+        root.Q("mission-next").EnableInClassList("hidden",!puzzle.Transmitted);root.Q<Button>("mission-next").text="FINISH MISSION";
+        Label("survival-title",puzzle.Transmitted?"BEACON / ONLINE":"BEACON / OFFLINE");
+        Label("survival-detail","NO TIME LIMIT");root.Q("survival-track").AddToClassList("hidden");
+        Label("effect-title","MISSION STATUS");Label("effect-detail",puzzle.Transmitted?"Distress call sent":puzzle.CrystalInstalled?"Crystal installed":puzzle.CrystalCollected?"Crystal in inventory":"Find the Frequency Crystal");
     }
     void Notice(string text){Label("room-notice",text);noticeUntil=Time.unscaledTime+3;}
-    void Play(AudioClip clip){if(effects!=null&&clip!=null)effects.PlayOneShot(clip,.5f);}
 }
