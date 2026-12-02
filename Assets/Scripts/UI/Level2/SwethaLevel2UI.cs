@@ -11,7 +11,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     [SerializeField] GameObject roomHud, puzzleContent, inventoryMenu;
     [SerializeField] PlayerMovement playerMovement;
     [SerializeField] Transform terminal;
-    [SerializeField] TMP_Text terminalPrompt, pickupNotice;
+    [SerializeField] TMP_Text pickupNotice;
     [SerializeField] Level2InventoryGrid inventoryGrid;
     [SerializeField] Button closePuzzleButton, completeRoomButton;
     [SerializeField] GameObject roulette;
@@ -51,7 +51,6 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     bool puzzleOpen;
     GameObject currentPopup;
     float noticeUntil;
-    Camera roomCamera;
     public bool CanExplore => started && currentPopup == null && !puzzleOpen;
     public bool PuzzleOpen => puzzleOpen;
     int shownSeconds = -1;
@@ -82,7 +81,6 @@ public sealed class SwethaLevel2UI : MonoBehaviour
 
     void Start()
     {
-        roomCamera = Camera.main;
         if (!UsesSharedInventory) return;
         sharedInventoryBar.Bind(inventory, oxygen, null, () => CanExplore, ShowInventoryPopup, RefreshOxygen);
         RefreshOxygen();
@@ -145,25 +143,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     void LateUpdate()
     {
         if (pickupNotice != null && Time.unscaledTime >= noticeUntil)
-            pickupNotice.gameObject.SetActive(false);
-
-        if (terminalPrompt == null) return;
-        bool showPrompt = CanExplore && NearTerminal && roomCamera != null;
-        terminalPrompt.gameObject.SetActive(showPrompt);
-        if (!showPrompt) return;
-        terminalPrompt.text = UsesSharedInventory && oxygen.EquipmentFailed
-            ? "TERMINAL TEMPORARILY UNAVAILABLE"
-            : "E / OPEN PATTERN TERMINAL";
-
-        var rect = terminalPrompt.rectTransform;
-        var parent = (RectTransform)rect.parent;
-        var screenPoint = roomCamera.WorldToScreenPoint(terminal.position);
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPoint, null, out var point)) return;
-        float halfWidth = rect.rect.width * .5f;
-        float halfHeight = rect.rect.height * .5f;
-        rect.anchoredPosition = new Vector2(
-            Mathf.Clamp(point.x, parent.rect.xMin + halfWidth, parent.rect.xMax - halfWidth),
-            Mathf.Clamp(point.y + 52f, parent.rect.yMin + halfHeight, parent.rect.yMax - halfHeight));
+            pickupNotice.transform.parent.gameObject.SetActive(false);
     }
 
     public void SetRoomNotice(string message)
@@ -171,7 +151,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         if (pickupNotice == null) return;
         pickupNotice.text = message;
         noticeUntil = Time.unscaledTime + 3f;
-        pickupNotice.gameObject.SetActive(true);
+        pickupNotice.transform.parent.gameObject.SetActive(true);
     }
     public void ChooseCard(int index)
     {

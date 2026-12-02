@@ -88,7 +88,7 @@ public static class SwethaLevel2Builder
         puzzle.gameObject.AddComponent<UImage>().color = new Color(.12f,.10f,.22f,.76f);
         Set("puzzleContent", puzzle.gameObject);
 
-        var board = Panel("Pattern Terminal", puzzle, new Vector2(0, -4), new Vector2(1130, 575));
+        var board = Panel("Pattern Terminal", puzzle, new Vector2(0, -81), new Vector2(1130, 575));
         var pairs = Panel("Pair Progress", board, new Vector2(0, 245), new Vector2(350, 60));
         Set("pairsLabel", Text("Pairs", pairs, "PAIRS  0 / 6", new Vector2(0, 9), new Vector2(300, 35), 26, true));
         var track = Rect("Progress track", pairs); Place(track, new Vector2(0, -16), new Vector2(290, 8)); track.gameObject.AddComponent<UImage>().color = new Color32(216, 210, 229, 255);
@@ -116,17 +116,19 @@ public static class SwethaLevel2Builder
         }
         SetArray("cards", buttons); SetArray("faces", images); SetArray("cardLabels", labels);
         SetArray("patterns", new[] { "star", "orbit", "bolt", "flower", "waves", "diamond" }.Select(n => AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Level2/" + n + ".png")).ToArray());
-        var statusBar = Panel("Status Bar", puzzle, new Vector2(0, -340), new Vector2(1130, 50));
+        var statusBar = Panel("Status Bar", puzzle, new Vector2(0, 240), new Vector2(1130, 50));
         Set("statusLabel", Text("Game status", statusBar, "Choose two cards with the same pattern.", Vector2.zero, new Vector2(1080, 42), 21, true));
-        Set("closePuzzleButton", Button("Back to Room", puzzle, "BACK TO ROOM / ESC", new Vector2(0,-400), new Vector2(380,50), Purple));
+        Set("closePuzzleButton", Button("Back to Room", puzzle, "BACK TO ROOM / ESC", new Vector2(0,-414), new Vector2(380,50), Purple));
         var roomHud = Rect("Room HUD", stage); Stretch(roomHud); Set("roomHud", roomHud.gameObject);
-        var terminalPrompt = Text("Terminal Interaction Prompt", roomHud, "E / OPEN PATTERN TERMINAL", Vector2.zero, new Vector2(360, 38), 20, true);
-        terminalPrompt.gameObject.SetActive(false);
-        Set("terminalPrompt", terminalPrompt);
-        var pickupNotice = Text("Pickup Feedback", roomHud, "", Vector2.zero, new Vector2(662, 34), 20, true);
-        pickupNotice.rectTransform.anchorMin = pickupNotice.rectTransform.anchorMax = new Vector2(.5f, 0);
-        pickupNotice.rectTransform.anchoredPosition = new Vector2(0, 194);
-        pickupNotice.gameObject.SetActive(false);
+        var controls = RoomPrompt("Controls", roomHud, "WASD Move  /  E Interact", new Vector2(300, 40));
+        var controlsPanel = (RectTransform)controls.transform.parent;
+        controlsPanel.anchorMin = controlsPanel.anchorMax = new Vector2(1, 0);
+        controlsPanel.anchoredPosition = new Vector2(-178, 45);
+        controlsPanel.gameObject.SetActive(true);
+        var pickupNotice = RoomPrompt("Pickup Feedback", roomHud, "", new Vector2(500, 44));
+        var pickupPanel = (RectTransform)pickupNotice.transform.parent;
+        pickupPanel.anchorMin = pickupPanel.anchorMax = new Vector2(.5f, 0);
+        pickupPanel.anchoredPosition = new Vector2(0, 200);
         Set("pickupNotice", pickupNotice);
         var inventoryGrid = BuildInventory(stage, roomHud, ui, inventory);
         Set("inventoryGrid", inventoryGrid);
@@ -236,6 +238,19 @@ public static class SwethaLevel2Builder
         var surface=Rect("Surface",rect);Stretch(surface);surface.offsetMin=new Vector2(4,4);surface.offsetMax=new Vector2(-4,-4);surface.gameObject.AddComponent<UImage>().color=Cream;
         return rect;
     }
+    static TMP_Text RoomPrompt(string name, Transform parent, string content, Vector2 size)
+    {
+        var panel = Rect(name, parent);
+        Place(panel, Vector2.zero, size);
+        var image = panel.gameObject.AddComponent<UImage>();
+        image.color = new Color(.12f, .10f, .22f, .94f);
+        image.raycastTarget = false;
+        var label = Text("Label", panel, content, Vector2.zero, size - new Vector2(24, 8), 20, true);
+        label.color = Color.white;
+        panel.gameObject.SetActive(false);
+        return label;
+    }
+
     static TMP_Text Text(string name,Transform parent,string content,Vector2 pos,Vector2 size,int fontSize,bool bold=false)
     {
         var rect=Rect(name,parent);Place(rect,pos,size);var text=rect.gameObject.AddComponent<TextMeshProUGUI>();text.font=font;text.text=content;text.fontSize=fontSize;text.fontStyle=bold?FontStyles.Bold:FontStyles.Normal;text.color=Ink;text.alignment=TextAlignmentOptions.Center;text.raycastTarget=false;text.textWrappingMode=TextWrappingModes.Normal;return text;
