@@ -29,7 +29,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     [SerializeField] GameObject failure;
     [SerializeField] Button failureHomeButton;
     [SerializeField] Button startButton, pauseButton, resumeButton, restartButton, homeButton;
-    [SerializeField] Button replayButton, completeHomeButton, confirmRestartButton, cancelRestartButton;
+    [SerializeField] Button replayButton, completeHomeButton, continueButton, confirmRestartButton, cancelRestartButton;
     [SerializeField] Button[] cards;
     [SerializeField] Image[] faces;
     [SerializeField] TMP_Text[] cardLabels;
@@ -66,6 +66,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         Bind(startButton, Begin); Bind(pauseButton, OpenPause); Bind(resumeButton, Resume);
         Bind(restartButton, AskRestart); Bind(homeButton, ReturnToMenu);
         Bind(replayButton, Restart); Bind(completeHomeButton, ReturnToMenu);
+        if (continueButton != null) Bind(continueButton, ContinueToLevelThree);
         Bind(confirmRestartButton, Restart); Bind(cancelRestartButton, OpenPause);
         Bind(closePuzzleButton, ClosePuzzle); Bind(completeRoomButton, ClosePuzzle);
         if (roulette != null)
@@ -212,6 +213,12 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             statusLabel.text = "Main menu scene is missing from the active scene list.";
             Debug.LogError("Add Astryx Main Menu to the Build Profile scene list.", this);
         }
+    }
+
+    void ContinueToLevelThree()
+    {
+        if (game.Complete && !AstryxSceneFlow.Load(AstryxSceneFlow.LevelThree))
+            Debug.LogError("Level 3 is unavailable in the active scene list.", this);
     }
     void Show(GameObject popup)
     {

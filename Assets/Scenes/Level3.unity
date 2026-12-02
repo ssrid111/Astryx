@@ -517,7 +517,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4294115302
   m_fontColor: {r: 0.9, g: 1, b: 0.95, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -530,7 +530,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -901,7 +901,7 @@ MonoBehaviour:
   inventory: {fileID: 428123869}
   ghost: {fileID: 2034593885}
   bonusCanister: {fileID: 7100000576}
-  startingOxygen: 70
+  startingOxygen: 100
   oxygenDrainPerSecond: 1.25
   drainOxygen: 1
   oxygenReserveItem: O2 Canister
@@ -1909,7 +1909,7 @@ SpriteRenderer:
   m_SortingOrder: 20
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: be6cd5d5abee14a26b5834deaf9d101f, type: 3}
-  m_Color: {r: 0.06, g: 0.08, b: 0.14, a: 0.93}
+  m_Color: {r: 0.99, g: 0.95, b: 0.84, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 1
@@ -2711,7 +2711,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshPro
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2732,7 +2732,7 @@ MonoBehaviour:
     Life blooms
     last. One symbol on these walls lies.
 
-    <color=#FF7A7A>Wrong symbol: the lock
+    <color=#6E30CC>Wrong symbol: the lock
     vents oxygen.</color>'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2742,8 +2742,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.92, g: 0.96, b: 1, a: 1}
+    rgba: 4281866783
+  m_fontColor: {r: 0.12, g: 0.1, b: 0.22, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2755,7 +2755,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -2958,7 +2958,7 @@ MonoBehaviour:
     Life blooms
     last. One symbol on these walls lies.
 
-    <color=#FF7A7A>Wrong symbol: the lock
+    <color=#6E30CC>Wrong symbol: the lock
     vents oxygen.</color>'
   readDistance: 1.8
   progressLights:
@@ -3847,6 +3847,86 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
+    - target: {fileID: 7100000090, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000090, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000090, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000090, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000099, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000099, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000099, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000099, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000108, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000108, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000108, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000108, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000117, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000117, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000117, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000117, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000126, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000126, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000126, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000126, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7100000153, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
       value: 1
@@ -4298,6 +4378,14 @@ PrefabInstance:
     - target: {fileID: 7100000463, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000197, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: Solve the Wall Riddle
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: Approach the terminal to read the riddle, then press E beside the wall symbols in the right order. Free the repair cable, restore power, and reach the exit. Wrong guesses cost oxygen.
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
