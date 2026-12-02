@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -12,7 +13,7 @@ using UnityEngine.InputSystem;
 //   - Wrong button: progress resets, the player loses oxygen, the screen
 //     shakes and every symbol slides to a different wall spot.
 //   - EQUIPMENT FAILURE: the buttons are offline until it expires.
-//   - HINT: the next correct button pulses.
+//   - HINT: the riddle emphasizes the words that identify the symbols.
 // =============================================================================
 [DefaultExecutionOrder(-5)]
 public class WallSequencePuzzle : MonoBehaviour
@@ -34,8 +35,7 @@ public class WallSequencePuzzle : MonoBehaviour
     [SerializeField] private PlayerInventory  player;
     [SerializeField, Min(0.1f)] private float riddleReadDistance = 1.5f;
     [SerializeField] private AstryxUI         roomUI;
-    [SerializeField] private TMP_Text         riddleText;
-    [SerializeField, TextArea(4, 10)] private string riddle;
+    [SerializeField] private TMP_Text         riddleBody;
     [SerializeField] private SpriteRenderer[] progressLights;
 
     [Header("Feel")]
@@ -58,6 +58,12 @@ public class WallSequencePuzzle : MonoBehaviour
     private WallSequence sequence;
     private readonly System.Random random = new System.Random();
     private bool shuffling;
+    private string plainRiddle, hintedRiddle;
+    private bool hintDisplayed;
+
+    private static readonly Regex ClueWords = new Regex(
+        @"\b(?:power|star|oceans|flowers)\b|(?<=\bpurple )world\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public bool   Solved   => sequence != null && sequence.Solved;
     public int    Progress => sequence != null ? sequence.Progress : 0;
@@ -66,17 +72,23 @@ public class WallSequencePuzzle : MonoBehaviour
     private void Awake()
     {
         sequence = new WallSequence(order);
-        if (riddleText != null) riddleText.text = riddle;
+        if (riddleBody != null)
+        {
+            plainRiddle = riddleBody.text;
+            hintedRiddle = ClueWords.Replace(plainRiddle, match => $"<b>{match.Value.ToUpperInvariant()}</b>");
+        }
         UpdateLights();
     }
 
     private void Update()
     {
+        bool showHint = fate != null && fate.HintActive;
+        if (riddleBody != null && hintDisplayed != showHint)
+        {
+            riddleBody.text = showHint ? hintedRiddle : plainRiddle;
+            hintDisplayed = showHint;
+        }
         ReadRiddleOnInteract();
-
-        string next = fate != null && fate.HintActive ? sequence.NextSymbol : null;
-        foreach (WallButton button in buttons)
-            if (button != null) button.SetHinted(next != null && button.Symbol == next);
     }
 
     public void Press(WallButton button)

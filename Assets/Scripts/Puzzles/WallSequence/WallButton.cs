@@ -18,15 +18,12 @@ public class WallButton : MonoBehaviour
     [SerializeField] private SpriteRenderer     plate;
     [SerializeField, Min(0.1f)] private float   interactionDistance = 1.2f;
 
-    [SerializeField] private float pulseSpeed  = 5f;
-    [SerializeField] private float pulseAmount = 0.15f;
     [SerializeField] private Color inRangeColor = new Color(0.85f, 0.95f, 1f);
 
     private Color   baseColor;
     private Vector3 baseScale;
     private Color   flashColor;
     private float   flashUntil;
-    private bool    hinted;
     private bool    inRange;
 
     private Vector3 moveFrom, moveTo;
@@ -67,9 +64,6 @@ public class WallButton : MonoBehaviour
         flashUntil = Time.time + seconds;
     }
 
-    // HINT fate outcome -> the next correct button pulses.
-    public void SetHinted(bool value) => hinted = value;
-
     // Shuffle -> glide to another spot on the walls.
     public void MoveTo(Vector3 position, float seconds)
     {
@@ -93,9 +87,8 @@ public class WallButton : MonoBehaviour
         if (plate != null)
             plate.color = Time.time < flashUntil ? flashColor : inRange ? inRangeColor : baseColor;
 
-        float t = hinted ? (Mathf.Sin(Time.time * pulseSpeed) + 1f) * 0.5f : 0f;
         float grow = inRange ? 0.08f : 0f;
-        transform.localScale = baseScale * (1f + grow + pulseAmount * t);
+        transform.localScale = baseScale * (1f + grow);
     }
 
     private void OnDrawGizmosSelected()

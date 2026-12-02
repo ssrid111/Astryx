@@ -159,6 +159,20 @@ public sealed class AstryxUI : MonoBehaviour
     }
 
     public void OpenRoulette() { RefreshRoulette(); Show(roulette); }
+
+#if UNITY_EDITOR
+    public bool CanPreviewFate => roulette != null && fate != null && !fate.SpinUsed &&
+        (currentMenu == null || currentMenu == roulette) && fate.Oxygen > 0f && !exitDoor.IsDemoCompleted;
+
+    public void PreviewFate(string outcome)
+    {
+        if (!CanPreviewFate || System.Array.IndexOf(Outcomes, outcome) < 0) return;
+        OpenRoulette();
+        fate.ApplyOutcome(outcome);
+        RefreshRoulette();
+    }
+#endif
+
     public void OpenPause()
     {
         loadButton.interactable = File.Exists(roomSave.SavePath);

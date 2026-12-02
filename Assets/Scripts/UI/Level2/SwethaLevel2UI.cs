@@ -183,11 +183,28 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     void Spin()
     {
         if (currentPopup != roulette || oxygen.SpinUsed) return;
-        oxygen.ApplyOutcome(RouletteOutcomes[Random.Range(0, RouletteOutcomes.Length)].name, pauseTimedEffects: true);
+        ApplyRouletteOutcome(RouletteOutcomes[Random.Range(0, RouletteOutcomes.Length)].name);
+    }
+
+    void ApplyRouletteOutcome(string outcome)
+    {
+        oxygen.ApplyOutcome(outcome, pauseTimedEffects: true);
         RefreshRoulette();
         RefreshOxygen();
         closeRouletteButton.Select();
     }
+
+#if UNITY_EDITOR
+    public bool CanPreviewFate => roulette != null && oxygen != null && !oxygen.SpinUsed && oxygen.Oxygen > 0f &&
+        !game.Complete && (CanExplore || currentPopup == roulette);
+
+    public void PreviewFate(string outcome)
+    {
+        if (!CanPreviewFate || System.Array.FindIndex(RouletteOutcomes, entry => entry.name == outcome) < 0) return;
+        if (currentPopup != roulette) OpenRoulette();
+        ApplyRouletteOutcome(outcome);
+    }
+#endif
 
     void RefreshRoulette()
     {
