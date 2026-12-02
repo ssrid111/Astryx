@@ -1,164 +1,151 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 
+[RequireComponent(typeof(UIDocument))]
 public sealed class Level4BeaconUI : MonoBehaviour
 {
-    public const string CrystalItem = "Frequency Crystal";
+    public const string CrystalItem="Frequency Crystal";
     [SerializeField] PlayerMovement player;
     [SerializeField] InventorySystem inventory;
-    [SerializeField] Transform decoderStation, beaconStation, exit;
+    [SerializeField] Transform decoderStation,beaconStation,exit;
     [SerializeField] SpriteRenderer exitRenderer;
-    [SerializeField] Sprite openDoor, crystalIcon;
-    [SerializeField] GameObject roomHud, brief, decoder, beacon, inventoryPopup, pause, complete, restartConfirm;
-    [SerializeField] TMP_Text objective, roomNotice, filterStatus, beaconStatus, frequencyLabel, inventoryHeading;
-    [SerializeField] Button beginButton, decoderButton, beaconButton, inventoryButton, pauseButton;
-    [SerializeField] Button decoderClose, beaconClose, inventoryClose, resumeButton, restartButton, menuButton;
-    [SerializeField] Button collectButton, installButton, transmitButton, doneRoomButton, doneMenuButton;
-    [SerializeField] Button confirmRestartButton, cancelRestartButton;
-    [SerializeField] Button[] filterButtons;
-    [SerializeField] TMP_Text[] filterLabels, slotLabels;
-    [SerializeField] Image[] noiseLayers, slotIcons;
-    [SerializeField] Slider frequency;
-    [SerializeField] RectTransform[] targetWave, currentWave;
+    [SerializeField] Sprite openDoor;
+    [SerializeField] VisualTreeAsset levelLayout;
     [SerializeField] AudioSource effects;
-    [SerializeField] AudioClip pickupClip, correctClip, successClip, wrongClip, doorClip, completeClip;
+    [SerializeField] AudioClip pickupClip,correctClip,successClip,wrongClip,doorClip,completeClip;
     DistressBeaconPuzzle puzzle;
-    GameObject currentPopup, inventoryReturn;
-    bool started, loading;
+    VisualElement root;
+    BeaconWaveform waveform;
+    string screen,inventoryReturn;
+    bool started,loading;
     float noticeUntil;
-    public DistressBeaconPuzzle Puzzle => puzzle;
-    public bool CanExplore => started && currentPopup == null && !loading;
-
-    void Awake()
+    int lastBackFrame=-1;
+    public DistressBeaconPuzzle Puzzle=>puzzle;
+    public bool CanExplore=>started&&screen==null&&!loading;
+    public string CurrentScreen=>screen;
+    public VisualElement Root=>root;
+    void Awake(){puzzle=new DistressBeaconPuzzle();inventory.EnsureSlots();}
+    void OnEnable()
     {
-        puzzle = new DistressBeaconPuzzle(); inventory.EnsureSlots();
-        Bind(beginButton, Begin); Bind(decoderButton, OpenDecoder); Bind(beaconButton, OpenBeacon);
-        Bind(inventoryButton, OpenInventory); Bind(pauseButton, OpenPause);
-        Bind(decoderClose, ClosePopup); Bind(beaconClose, ClosePopup); Bind(inventoryClose, CloseInventory);
-        Bind(resumeButton, ClosePopup); Bind(restartButton, () => Show(restartConfirm));
-        Bind(menuButton, ReturnToMenu); Bind(doneRoomButton, ClosePopup); Bind(doneMenuButton, ReturnToMenu);
-        Bind(confirmRestartButton, RestartLevel); Bind(cancelRestartButton, OpenPause);
-        Bind(collectButton, CollectCrystal); Bind(installButton, InstallCrystal); Bind(transmitButton, Transmit);
-        for (int i=0;i<filterButtons.Length;i++) { int index=i; Bind(filterButtons[i],()=>ToggleFilter(index)); }
-        frequency.onValueChanged.AddListener(value => Tune(Mathf.RoundToInt(value)));
-        frequency.SetValueWithoutNotify(puzzle.Frequency);
-        Show(brief); Refresh();
+        var document=GetComponent<UIDocument>();
+        root=document.rootVisualElement.Q("stage");
+        if(root==null||levelLayout==null){Debug.LogError("Assign the shared Astryx UXML shell and Level 4 layout.",this);enabled=false;return;}
+        // The shared shell owns the stylesheet. Remove demo screens and bind real Level 4 data.
+        root.Clear();root.AddToClassList("live-world");root.AddToClassList("backend-connected");root.AddToClassList("level4");
+        levelLayout.CloneTree(root);root[0].style.flexGrow=1;root.focusable=true;
+        waveform=new BeaconWaveform();root.Q("waveform").Add(waveform);
+        Bind("begin",Begin);Bind("decoder-open",OpenDecoder);Bind("beacon-open",OpenBeacon);Bind("inventory-open",OpenInventory);Bind("pause-open",OpenPause);
+        Bind("decoder-close",ClosePopup);Bind("beacon-close",ClosePopup);Bind("inventory-close",CloseInventory);Bind("resume",ClosePopup);
+        Bind("restart",()=>Show("confirm"));Bind("menu",ReturnToMenu);Bind("done-room",ClosePopup);Bind("done-menu",ReturnToMenu);
+        Bind("cancel-restart",OpenPause);Bind("confirm-restart",RestartLevel);Bind("collect",CollectCrystal);Bind("install",InstallCrystal);Bind("transmit",Transmit);
+        for(int i=0;i<3;i++){int index=i;Bind("filter-"+i,()=>ToggleFilter(index));}
+        root.Q<SliderInt>("frequency").RegisterValueChangedCallback(e=>Tune(e.newValue));
+        root.RegisterCallback<KeyDownEvent>(OnKeyDown);root.RegisterCallback<NavigationCancelEvent>(OnCancel);
+        Show(started?screen:"brief");Refresh();root.schedule.Execute(FocusFirst);
     }
-    static void Bind(Button button, UnityEngine.Events.UnityAction action)
-    { button.onClick = new Button.ButtonClickedEvent(); button.onClick.AddListener(action); }
+    void OnDisable()
+    {if(root==null)return;root.UnregisterCallback<KeyDownEvent>(OnKeyDown);root.UnregisterCallback<NavigationCancelEvent>(OnCancel);}
+    void Bind(string name,System.Action action)=>root.Q<Button>(name).clicked+=action;
+    void OnKeyDown(KeyDownEvent e)
+    {
+        if(e.keyCode==KeyCode.Escape){Back();e.StopPropagation();}
+        else if(e.keyCode==KeyCode.I&&started&&screen!="complete"&&screen!="pause"&&screen!="confirm")
+        {if(screen=="inventory")CloseInventory();else OpenInventory();e.StopPropagation();}
+    }
+    void OnCancel(NavigationCancelEvent e){Back();e.StopPropagation();}
+    void Back()
+    {
+        if(!started||loading||lastBackFrame==Time.frameCount)return;lastBackFrame=Time.frameCount;
+        if(screen=="inventory")CloseInventory();else if(screen=="confirm")OpenPause();else if(screen!=null)ClosePopup();else OpenPause();
+    }
     void Update()
     {
-        if (!started || loading) return;
-        var keyboard=Application.isFocused ? Keyboard.current : null;
-        if (keyboard?.escapeKey.wasPressedThisFrame == true)
+        if(!started||loading)return;
+        if(CanExplore&&Application.isFocused&&Keyboard.current?.eKey.wasPressedThisFrame==true)
         {
-            if(currentPopup==inventoryPopup) CloseInventory();
-            else if(currentPopup==restartConfirm) OpenPause();
-            else if(currentPopup!=null) ClosePopup(); else OpenPause();
+            if(Near(decoderStation))OpenDecoder();else if(Near(beaconStation))OpenBeacon();
+            else if(Near(exit)){if(puzzle.Transmitted)ReturnToMenu();else Notice("Send the distress call to unlock the exit.");}
         }
-        if(keyboard?.iKey.wasPressedThisFrame == true && currentPopup!=brief && currentPopup!=complete)
-        { if(currentPopup==inventoryPopup)CloseInventory(); else if(currentPopup!=pause&&currentPopup!=restartConfirm)OpenInventory(); }
-        if(CanExplore && keyboard?.eKey.wasPressedThisFrame == true)
-        {
-            if(Near(decoderStation))OpenDecoder();
-            else if(Near(beaconStation))OpenBeacon();
-            else if(Near(exit)) { if(puzzle.Transmitted)ReturnToMenu();else Notice("Send the distress call to unlock the exit."); }
-        }
-        if(Time.unscaledTime>=noticeUntil)
-            roomNotice.text=Near(decoderStation)?"E / Signal filters":Near(beaconStation)?"E / Distress beacon":
-                Near(exit)&&puzzle.Transmitted?"E / Leave the room":"WASD / Move     E / Interact     I / Inventory";
+        if(Time.unscaledTime>=noticeUntil)Label("room-notice",Near(decoderStation)?"E / Signal filters":Near(beaconStation)?"E / Distress beacon":
+            Near(exit)&&puzzle.Transmitted?"E / Leave the room":"WASD / Move    E / Interact    I / Inventory");
     }
     bool Near(Transform station)=>station!=null&&((Vector2)(player.transform.position-station.position)).sqrMagnitude<=2.25f;
     public void Begin(){started=true;Show(null);Refresh();}
-    public void OpenDecoder(){if(started&&!loading){Show(decoder);Refresh();}}
-    public void OpenBeacon(){if(started&&!loading){Show(beacon);Refresh();}}
-    public void OpenPause(){if(started&&!loading)Show(pause);}
+    public void OpenDecoder(){if(started&&!loading){Show("decoder");Refresh();}}
+    public void OpenBeacon(){if(started&&!loading){Show("beacon");Refresh();}}
+    public void OpenPause(){if(started&&!loading)Show("pause");}
     public void ClosePopup(){if(!loading){Show(null);Refresh();}}
-    public void OpenInventory()
-    {
-        if(!started||loading)return;
-        inventoryReturn=currentPopup; Show(inventoryPopup); Refresh();
-    }
+    public void OpenInventory(){if(!started||loading)return;inventoryReturn=screen;Show("inventory");Refresh();}
     public void CloseInventory(){Show(inventoryReturn);inventoryReturn=null;Refresh();}
-    public void ToggleFilter(int index)
-    {
-        if(currentPopup!=decoder||loading||!puzzle.ToggleFilter(index))return;
-        Play(correctClip);Refresh();
-    }
+    public void ToggleFilter(int index){if(screen!="decoder"||loading||!puzzle.ToggleFilter(index))return;Play(correctClip);Refresh();}
     public void CollectCrystal()
     {
-        if(currentPopup!=decoder||loading||!puzzle.SignalClear||puzzle.CrystalCollected)return;
-        if(!inventory.AddItem(CrystalItem)){filterStatus.text="Inventory full. Free a slot before collecting the crystal.";Play(wrongClip);return;}
-        puzzle.CollectCrystal();Play(pickupClip);Refresh();
-        filterStatus.text="Frequency Crystal collected. Take it to the distress beacon.";
+        if(screen!="decoder"||loading||!puzzle.SignalClear||puzzle.CrystalCollected)return;
+        if(!inventory.AddItem(CrystalItem)){Label("filter-status","Inventory full. Free a slot before collecting the crystal.");Play(wrongClip);return;}
+        puzzle.CollectCrystal();Play(pickupClip);Refresh();root.Q<Button>("decoder-close").Focus();
     }
     public void InstallCrystal()
     {
-        if(currentPopup!=beacon||loading||puzzle.CrystalInstalled)return;
+        if(screen!="beacon"||loading||puzzle.CrystalInstalled)return;
         if(!puzzle.CrystalCollected||!inventory.UseItem(CrystalItem))
-        {beaconStatus.text="Frequency Crystal required. Isolate the star signal at Station 1 first.";Play(wrongClip);return;}
-        puzzle.InstallCrystal();Play(pickupClip);Refresh();
+        {Label("beacon-status","A usable Frequency Crystal is required. Solve Station 1 and check your inventory.");Play(wrongClip);return;}
+        puzzle.InstallCrystal();Play(pickupClip);Refresh();root.Q<SliderInt>("frequency").Focus();
     }
-    public void Tune(int value)
-    { if(currentPopup==beacon&&!loading&&puzzle.Tune(value))Refresh(); }
+    public void Tune(int value){if(screen=="beacon"&&!loading&&puzzle.Tune(value))Refresh();}
     public void Transmit()
     {
-        if(currentPopup!=beacon||loading||!puzzle.Transmit())
-        {if(currentPopup==beacon){beaconStatus.text="Align the two waves before transmitting.";Play(wrongClip);}return;}
+        if(screen!="beacon"||loading||!puzzle.Transmit())
+        {if(screen=="beacon"){Label("beacon-status","Align the waves before transmitting.");Play(wrongClip);}return;}
         if(exitRenderer!=null)exitRenderer.sprite=openDoor;
-        Play(successClip);Play(doorClip);Play(completeClip);Refresh();Show(complete);
+        Play(successClip);Play(doorClip);Play(completeClip);Refresh();Show("complete");
     }
     public void RestartLevel()=>Load(AstryxSceneFlow.LevelFour);
     public void ReturnToMenu()=>Load(AstryxSceneFlow.MenuScene);
-    void Load(string scene)
+    void Load(string destination)
     {
         if(loading)return;
-        if(!Application.CanStreamedLevelBeLoaded(scene)){Notice("That scene is unavailable in the scene list.");return;}
-        loading=true;player.enabled=false;
-        if(!AstryxSceneFlow.Load(scene)){loading=false;Notice("Could not open that scene. Please try again.");}
+        if(!Application.CanStreamedLevelBeLoaded(destination)){Notice("That scene is unavailable in the scene list.");return;}
+        loading=true;player.enabled=false;if(!AstryxSceneFlow.Load(destination)){loading=false;Notice("Could not open that scene. Please try again.");}
     }
-    void Show(GameObject popup)
+    void Show(string page)
     {
-        currentPopup=popup;
-        foreach(var page in new[]{brief,decoder,beacon,inventoryPopup,pause,complete,restartConfirm})page.SetActive(page==popup);
-        roomHud.SetActive(started&&popup==null);player.enabled=CanExplore;
-        var focus=(popup??roomHud).GetComponentInChildren<Button>();if(focus!=null)focus.Select();
+        screen=page;
+        foreach(string name in new[]{"brief","decoder","beacon","inventory","pause","complete","confirm"})root.Q(name).EnableInClassList("hidden",name!=page);
+        root.Q("level4-hud").EnableInClassList("hidden",!started||page!=null);player.enabled=CanExplore;
+        FocusFirst();
     }
+    void FocusFirst()
+    {
+        var container=root.Q(screen??"level4-hud");
+        var button=container.Query<Button>().ToList().Find(b=>b.enabledInHierarchy&&b.resolvedStyle.display!=DisplayStyle.None);
+        if(button!=null)button.Focus();else root.Focus();
+    }
+    void Label(string name,string text)=>root.Q<Label>(name).text=text;
     void Refresh()
     {
-        objective.text=puzzle.Transmitted?"DISTRESS CALL SENT / EXIT OPEN":puzzle.CrystalInstalled?"02 / Align the waves and transmit":
-            puzzle.CrystalCollected?"02 / Install the crystal at the beacon":"01 / Isolate the star signal and collect the crystal";
-        for(int i=0;i<3;i++)
-        {filterLabels[i].text=$"BAND {(char)('A'+i)} / {(puzzle.FilterAt(i)?"ON":"OFF")}";filterButtons[i].interactable=!puzzle.CrystalCollected;}
-        noiseLayers[0].enabled=!puzzle.FilterAt(0);noiseLayers[1].enabled=puzzle.FilterAt(1);noiseLayers[2].enabled=!puzzle.FilterAt(2);
-        filterStatus.text=puzzle.CrystalCollected?"Crystal collected. Station 2 is ready.":puzzle.SignalClear?"Clear distress signal found. Collect the Frequency Crystal.":"Keep the five-point star. Remove rings, waves, and diamonds.";
-        collectButton.interactable=puzzle.SignalClear&&!puzzle.CrystalCollected;
-        installButton.interactable=!puzzle.CrystalInstalled&&puzzle.CrystalCollected;
-        installButton.GetComponentInChildren<TMP_Text>().text=puzzle.CrystalInstalled?"CRYSTAL INSTALLED":"INSERT FREQUENCY CRYSTAL";
-        frequency.interactable=puzzle.CrystalInstalled&&!puzzle.Transmitted;transmitButton.interactable=puzzle.Aligned&&!puzzle.Transmitted;
-        frequencyLabel.text=$"YOUR SIGNAL  {puzzle.Frequency} MHz     /     CRYSTAL  {DistressBeaconPuzzle.TargetFrequency} MHz";
-        beaconStatus.text=puzzle.Transmitted?"Distress signal transmitted. The exit is open.":!puzzle.CrystalInstalled?
-            "Insert the Frequency Crystal from your inventory to activate the dial.":puzzle.Aligned?"Waves aligned. Ready to transmit.":"Move the dial until the amber wave matches the mint wave.";
-        for(int i=0;i<targetWave.Length;i++)
+        Label("objective",puzzle.Transmitted?"DISTRESS CALL SENT / EXIT OPEN":puzzle.CrystalInstalled?"02 / Align the waves and transmit":
+            puzzle.CrystalCollected?"02 / Install the crystal at the beacon":"01 / Isolate the star signal and collect the crystal");
+        for(int i=0;i<3;i++){var b=root.Q<Button>("filter-"+i);b.text=$"BAND {(char)('A'+i)} / {(puzzle.FilterAt(i)?"ON":"OFF")}";b.SetEnabled(!puzzle.CrystalCollected);}
+        root.Q("noise-ring").EnableInClassList("hidden",puzzle.FilterAt(0));root.Q("noise-wave").EnableInClassList("hidden",!puzzle.FilterAt(1));root.Q("noise-diamond").EnableInClassList("hidden",puzzle.FilterAt(2));
+        Label("filter-status",puzzle.CrystalCollected?"Crystal collected. Take it to Station 2.":puzzle.SignalClear?"Clear distress signal found. Collect the Frequency Crystal.":"Keep the star. Remove rings, waves, and diamonds.");
+        root.Q<Button>("collect").SetEnabled(puzzle.SignalClear&&!puzzle.CrystalCollected);
+        var install=root.Q<Button>("install");install.SetEnabled(!puzzle.CrystalInstalled&&puzzle.CrystalCollected);install.text=puzzle.CrystalInstalled?"CRYSTAL INSTALLED":"INSERT FREQUENCY CRYSTAL";
+        var dial=root.Q<SliderInt>("frequency");dial.SetEnabled(puzzle.CrystalInstalled&&!puzzle.Transmitted);dial.SetValueWithoutNotify(puzzle.Frequency);
+        root.Q<Button>("transmit").SetEnabled(puzzle.Aligned&&!puzzle.Transmitted);
+        Label("frequency-label",$"YOUR SIGNAL {puzzle.Frequency} MHz / CRYSTAL {DistressBeaconPuzzle.TargetFrequency} MHz");waveform.SetFrequency(puzzle.Frequency);
+        Label("beacon-status",puzzle.Transmitted?"Distress signal transmitted. The exit is open.":!puzzle.CrystalInstalled?"Insert the crystal from your inventory to activate the dial.":puzzle.Aligned?"Waves aligned. Ready to transmit.":"Move the dial until the dashed mint wave matches the purple wave.");
+        var grid=root.Q("inventory-grid");grid.Clear();int used=0;
+        for(int i=0;i<inventory.SlotCount;i++)
         {
-            float x=-390+i*(780f/(targetWave.Length-1));float phase=i*.25f;
-            targetWave[i].anchoredPosition=new Vector2(x,Mathf.Sin(phase)*52);
-            currentWave[i].anchoredPosition=new Vector2(x,Mathf.Sin(phase+(puzzle.Frequency-DistressBeaconPuzzle.TargetFrequency)*.08f)*52);
-        }
-        int used=0;
-        for(int i=0;i<slotLabels.Length;i++)
-        {
-            bool exists=i<inventory.SlotCount;slotLabels[i].transform.parent.gameObject.SetActive(exists);if(!exists)continue;
             var slot=inventory.Slots[i];if(!slot.IsEmpty)used++;
-            slotLabels[i].text=slot.IsEmpty?"Empty":slot.itemName;
-            if(slot.isLocked)slotLabels[i].text+=" / LOCKED";
-            slotIcons[i].enabled=!slot.IsEmpty;slotIcons[i].sprite=crystalIcon;
+            var cell=new VisualElement();cell.AddToClassList("inventory-cell");cell.EnableInClassList("locked",slot.isLocked);
+            var number=new Label((i+1).ToString("00"));number.AddToClassList("slot-number");cell.Add(number);
+            if(!slot.IsEmpty){var icon=new VisualElement();icon.AddToClassList("slot-icon");cell.Add(icon);}
+            cell.Add(new Label(slot.IsEmpty?"Empty":slot.itemName));if(slot.isLocked)cell.Add(new Label("LOCKED"));grid.Add(cell);
         }
-        inventoryHeading.text=$"INVENTORY / {used} OF {inventory.SlotCount} SLOTS";
+        Label("inventory-heading",$"EQUIPMENT / {used} OF {inventory.SlotCount} SLOTS");
     }
-    void Notice(string text){roomNotice.text=text;noticeUntil=Time.unscaledTime+3;}
+    void Notice(string text){Label("room-notice",text);noticeUntil=Time.unscaledTime+3;}
     void Play(AudioClip clip){if(effects!=null&&clip!=null)effects.PlayOneShot(clip,.5f);}
 }

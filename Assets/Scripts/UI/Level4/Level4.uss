@@ -1,0 +1,41 @@
+/* Level-specific layout only. Panels, buttons, type and palette inherit Astryx.uss. */
+.level4-content { flex-grow: 1; }
+.level4 .level4-hud { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.level4 .level4-objective { position: absolute; left: 24px; right: 24px; top: 24px; padding: 14px 24px; }
+.level4 .level4-objective Label { margin-bottom: 5px; }
+.level4 .level4-objective .eyebrow { font-size: 16px; }
+.level4 .level4-objective .heading { font-size: 22px; }
+.level4 .level4-dock { position: absolute; bottom: 20px; left: 24px; right: 24px; padding: 10px; }
+.level4 .level4-dock Button { font-size: 16px; min-height: 48px; padding: 8px; margin: 4px; flex-grow: 1; }
+.level4 .level4-dock .small { font-size: 16px; margin: 6px 8px; -unity-text-align: middle-center; }
+.level4 .modal { width: 1000px; max-width: 94%; max-height: 92%; padding: 22px 28px; }
+.level4 .modal .title { font-size: 34px; margin-bottom: 12px; }
+.level4 .modal .eyebrow { font-size: 16px; margin-bottom: 8px; }
+.level4 .modal .body { font-size: 21px; margin-bottom: 12px; }
+.level4 .modal .small { font-size: 16px; margin-top: 10px; margin-bottom: 8px; }
+.level4 .modal Button { min-height: 48px; font-size: 19px; padding: 8px 16px; margin: 6px; }
+.level4-scroll { flex-shrink: 1; }
+.level4 .steps { padding: 16px; margin-bottom: 14px; background-color: #E5DCF7; border-radius: 14px; }
+.level4 .signal-monitor { height: 160px; flex-shrink: 0; background-color: #E5DCF7; border-color: var(--ink); border-width: 3px; border-radius: 14px; margin-bottom: 12px; }
+.level4 .signal-icon { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin-left: -60px; margin-top: -60px; -unity-background-scale-mode: scale-to-fit; }
+.level4 .signal-star { background-image: url('../../../Sprites/UI/Level2/star.png'); width: 92px; height: 92px; margin-left: -46px; margin-top: -46px; }
+.level4 .noise-ring { background-image: url('../../../Sprites/UI/Level2/orbit.png'); }
+.level4 .noise-wave { background-image: url('../../../Sprites/UI/Level2/waves.png'); width: 200px; margin-left: -100px; }
+.level4 .noise-diamond { background-image: url('../../../Sprites/UI/Level2/diamond.png'); }
+.level4 .filter-row Button { width: 31%; margin: 6px 0; }
+.level4 .level4-actions Button { flex-grow: 1; }
+.level4 .level4-status { min-height: 48px; -unity-text-align: middle-center; }
+.level4 .waveform { height: 140px; flex-shrink: 0; background-color: #E5DCF7; border-color: var(--ink); border-width: 3px; border-radius: 14px; }
+.level4 .wave-legend { -unity-text-align: middle-center; }
+.level4 .frequency-label { font-size: 20px; margin-top: 12px; margin-bottom: 6px; -unity-text-align: middle-center; }
+.level4 SliderInt { min-height: 42px; margin: 10px; }
+.level4 SliderInt .unity-base-field__label { min-width: 100px; font-size: 18px; color: var(--ink); }
+.level4 SliderInt .unity-base-slider__tracker { height: 8px; background-color: #BDB1D8; }
+.level4 SliderInt .unity-base-slider__dragger { width: 22px; height: 22px; border-radius: 11px; background-color: var(--purple); }
+.level4 .inventory-scroll { min-height: 210px; max-height: 370px; }
+.level4 .inventory-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.level4 .inventory-cell { width: 31%; min-height: 134px; margin: 5px 0; padding: 10px; background-color: #E5DCF7; border-color: var(--ink); border-width: 3px; border-radius: 14px; align-items: center; }
+.level4 .inventory-cell Label { font-size: 18px; margin-bottom: 4px; -unity-text-align: middle-center; }
+.level4 .inventory-cell .slot-number { font-size: 12px; align-self: flex-start; }
+.level4 .inventory-cell .slot-icon { width: 46px; height: 46px; margin-bottom: 8px; background-image: url('../../../Sprites/UI/Level2/diamond.png'); -unity-background-scale-mode: scale-to-fit; }
+.level4 .inventory-cell.locked { background-color: #F8D9DB; }
