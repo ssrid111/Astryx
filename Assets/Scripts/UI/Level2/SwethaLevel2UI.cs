@@ -11,6 +11,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     [SerializeField] GameObject roomHud, puzzleContent, inventoryMenu;
     [SerializeField] PlayerMovement playerMovement;
     [SerializeField] Transform terminal;
+    [SerializeField] TMP_Text repairTablePrompt;
     [SerializeField] TMP_Text pickupNotice;
     [SerializeField] Level2InventoryGrid inventoryGrid;
     [SerializeField] Button closePuzzleButton, completeRoomButton;
@@ -35,6 +36,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     [SerializeField] TMP_Text[] cardLabels;
     [SerializeField] Sprite[] patterns;
     static readonly string[] Names = { "STAR", "ORBIT", "BOLT", "FLOWER", "WAVES", "DIAMOND" };
+    const float RepairTableReach = 0.28f;
     static readonly Color Ink = new Color32(36, 35, 75, 255);
     static readonly (string name, string detail)[] RouletteOutcomes = {
         (FateEffectController.CanisterReward, "A bonus oxygen canister has appeared in the room. Pick it up with E."),
@@ -47,6 +49,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         (FateEffectController.GhostEncounter, "A ghost has entered the room. Keep your distance to avoid extra oxygen drain.")
     };
     MemoryMatchGame game;
+    Collider2D playerCollider, repairTableCollider;
     bool started;
     bool puzzleOpen;
     GameObject currentPopup;
@@ -56,12 +59,31 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     int shownSeconds = -1;
     public MemoryMatchGame Game => game;
     bool UsesSharedInventory => sharedInventoryBar != null;
-    bool NearTerminal => playerMovement != null && terminal != null &&
-        ((Vector2)(playerMovement.transform.position - terminal.position)).sqrMagnitude <= 2.25f;
+    bool UsesRepairTable => repairTablePrompt != null;
+    bool NearTerminal
+    {
+        get
+        {
+            if (UsesRepairTable)
+            {
+                if (playerCollider == null || repairTableCollider == null) return false;
+                ColliderDistance2D gap = repairTableCollider.Distance(playerCollider);
+                return gap.isValid && gap.distance <= RepairTableReach;
+            }
+
+            return playerMovement != null && terminal != null &&
+                ((Vector2)(playerMovement.transform.position - terminal.position)).sqrMagnitude <= 2.25f;
+        }
+    }
 
     void Awake()
     {
         game = new MemoryMatchGame();
+        if (UsesRepairTable && playerMovement != null && terminal != null)
+        {
+            playerCollider = playerMovement.GetComponent<Collider2D>();
+            repairTableCollider = terminal.GetComponent<Collider2D>();
+        }
         progress.type = Image.Type.Simple;
         Bind(startButton, Begin); Bind(pauseButton, OpenPause); Bind(resumeButton, Resume);
         Bind(restartButton, AskRestart); Bind(homeButton, ReturnToMenu);
@@ -116,8 +138,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         {
             if (currentPopup == inventoryMenu) CloseInventory(); else OpenInventory();
         }
-        if (CanExplore && NearTerminal && keyboard?.eKey.wasPressedThisFrame == true &&
-            (!UsesSharedInventory || !oxygen.EquipmentFailed)) OpenPuzzle();
+        if (keyboard?.eKey.wasPressedThisFrame == true) TryOpenNearbyPuzzle();
         if (UsesSharedInventory)
         {
             if (started && !game.Complete && oxygen.Oxygen <= 0 && currentPopup != failure) Show(failure);
@@ -127,7 +148,24 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         if (game.Tick(Time.deltaTime)) { statusLabel.text = "Try another pair. Remember what you saw."; Refresh(); RestorePuzzleFocus(); }
         int seconds = Mathf.FloorToInt(game.Elapsed);
         if (seconds != shownSeconds) { shownSeconds = seconds; timeLabel.text = FormatTime(seconds); }
+        RefreshRepairTablePrompt();
     }
+    void TryOpenNearbyPuzzle()
+    {
+        if (CanExplore && NearTerminal && (!UsesSharedInventory || !oxygen.EquipmentFailed))
+            OpenPuzzle();
+    }
+
+    void RefreshRepairTablePrompt()
+    {
+        if (!UsesRepairTable) return;
+        bool show = CanExplore && NearTerminal;
+        if (show)
+            repairTablePrompt.text = UsesSharedInventory && oxygen.EquipmentFailed ? "REPAIR TABLE OFFLINE"
+                : game.Complete ? "POWER CELL ONLINE  /  E TO REVIEW" : "E  /  USE REPAIR TABLE";
+        repairTablePrompt.gameObject.SetActive(show);
+    }
+
     public void Begin() { started = true; puzzleOpen = false; Show(null); Refresh(); openRouletteButton?.Select(); }
     public void OpenPuzzle()
     {
@@ -162,9 +200,12 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         statusLabel.text = result == MemoryMatchGame.Pick.First ? "Now choose a second card."
             : result == MemoryMatchGame.Pick.Mismatch ? "Different patterns. Look closely before they turn back."
             : result == MemoryMatchGame.Pick.Completed ? "All six pairs found!" : "A match! Keep going.";
+        if (UsesRepairTable && result == MemoryMatchGame.Pick.Match)
+            statusLabel.text = $"Circuit {game.Pairs} of 6 reconnected.";
         if (result == MemoryMatchGame.Pick.Completed)
         {
-            summaryLabel.text = $"All 6 pairs matched\n{game.Moves} moves  /  {FormatTime(Mathf.FloorToInt(game.Elapsed))}\nThe pattern terminal is restored.";
+            string restored = UsesRepairTable ? "The power cell is online." : "The pattern terminal is restored.";
+            summaryLabel.text = $"All 6 pairs matched\n{game.Moves} moves  /  {FormatTime(Mathf.FloorToInt(game.Elapsed))}\n{restored}";
             Show(complete);
         }
         Refresh();
@@ -216,12 +257,19 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         resultType.text = index < 4 ? "HELPFUL  /  SPIN USED" : "HARMFUL  /  SPIN USED";
         resultTitle.text = RouletteOutcomes[index].name;
         resultDetail.text = RouletteOutcomes[index].detail;
+        if (UsesRepairTable && oxygen.ActiveOutcome == "HINT")
+            resultDetail.text = "The repair table is on the left side of the room. Approach it and press E.";
+        if (UsesRepairTable && oxygen.ActiveOutcome == "EQUIPMENT FAILURE")
+            resultDetail.text = "The repair table is temporarily offline.";
     }
     public void AskRestart() => Show(restartConfirm);
     public void Restart()
     {
-        game.Reset(); shownSeconds = -1; started = true; puzzleOpen = true;
-        Show(null); statusLabel.text = "A fresh shuffle. Find all six pairs."; Refresh(); closePuzzleButton.Select();
+        puzzleOpen = !UsesRepairTable || (puzzleOpen && NearTerminal);
+        game.Reset(); shownSeconds = -1; started = true;
+        Show(null); statusLabel.text = "A fresh shuffle. Find all six pairs."; Refresh();
+        if (puzzleOpen) closePuzzleButton.Select();
+        else openRouletteButton?.Select();
     }
     public void ReturnToMenu()
     {
@@ -263,6 +311,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         roomHud.SetActive(started && !puzzleOpen && popup == null);
         game.SetPaused(popup != null || !puzzleOpen || game.Complete);
         if (playerMovement != null) playerMovement.enabled = CanExplore;
+        RefreshRepairTablePrompt();
         if (popup != null)
         {
             var button = popup.GetComponentInChildren<Button>();
