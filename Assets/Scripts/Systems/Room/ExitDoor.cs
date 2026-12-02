@@ -9,6 +9,7 @@ public class ExitDoor : MonoBehaviour
     [SerializeField] private PlayerInventory playerInventory;
     [SerializeField] private Sprite openSprite;
     [SerializeField, Min(0.1f)] private float interactionDistance = 1.5f;
+    [SerializeField] private bool requireInteract;
 
     public bool IsOpen { get; private set; }
     public bool IsDemoCompleted { get; private set; }
@@ -48,35 +49,17 @@ public class ExitDoor : MonoBehaviour
 
     private void Update()
     {
-        if (IsDemoCompleted || playerInventory == null || (fate != null && fate.IsPaused))
+        if (IsDemoCompleted || playerInventory == null || (fate != null && (fate.IsPaused || fate.Oxygen <= 0f)))
             return;
 
-        if (!IsOpen && repairPanel != null && repairPanel.IsRepaired && openSprite != null)
-        {
+        if (!IsOpen && repairPanel != null && repairPanel.IsRepaired)
             Open();
-            Debug.Log("Salida desbloqueada. Acercate a la puerta y pulsa E.", this);
-        }
 
-        if (!Application.isFocused)
+        if (!Application.isFocused || !IsOpen || !PlayerInRange || openedFrame == Time.frameCount)
             return;
 
-        if (!PlayerInRange)
+        if (requireInteract && Keyboard.current?.eKey.wasPressedThisFrame != true)
             return;
-
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || !keyboard.eKey.wasPressedThisFrame)
-            return;
-
-        if (!IsOpen)
-        {
-            if (repairPanel != null && !repairPanel.IsRepaired)
-                Debug.Log("La salida necesita energia. Repara el panel primero.", this);
-            else if (openSprite == null)
-                Debug.LogWarning("Asigna DoorOpen al campo Open Sprite de ExitDoor.", this);
-            return;
-        }
-
-        if (repairPanel == null && openedFrame == Time.frameCount) return;
 
         IsDemoCompleted = true;
         PlayerMovement movement = playerInventory.GetComponent<PlayerMovement>();

@@ -10,11 +10,13 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     [SerializeField] GameObject brief, pause, complete, restartConfirm;
     [SerializeField] GameObject roomHud, puzzleContent, inventoryMenu;
     [SerializeField] PlayerMovement playerMovement;
+    [SerializeField] ExitDoor exitDoor;
+    [SerializeField] TMP_Text roomObjective;
     [SerializeField] Transform terminal;
     [SerializeField] TMP_Text repairTablePrompt;
     [SerializeField] TMP_Text pickupNotice;
     [SerializeField] Level2InventoryGrid inventoryGrid;
-    [SerializeField] Button closePuzzleButton, completeRoomButton;
+    [SerializeField] Button closePuzzleButton;
     [SerializeField] GameObject roulette;
     [SerializeField] Button openRouletteButton, closeRouletteButton, spinButton;
     [SerializeField] RectTransform wheel;
@@ -41,7 +43,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     static readonly (string name, string detail)[] RouletteOutcomes = {
         (FateEffectController.CanisterReward, "A bonus oxygen canister has appeared in the room. Pick it up with E."),
         (FateEffectController.OxygenRefill, $"Immediately restores {FateEffectController.OxygenRefillAmount:0} oxygen points, up to 100%."),
-        ("HINT", "The broken pattern terminal is on the upper-right wall. Approach it and press E."),
+        ("HINT", "The puzzle will reveal every card you have not flipped yet for 3 seconds."),
         ("NEW TOOL", "Gain an additional inventory slot."),
         ("RESOURCE LOSS", "One inventory slot is locked."),
         ("EQUIPMENT FAILURE", "The pattern terminal is temporarily unavailable."),
@@ -51,6 +53,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     MemoryMatchGame game;
     Collider2D playerCollider, repairTableCollider;
     bool started;
+    bool hintUsed;
     bool puzzleOpen;
     GameObject currentPopup;
     float noticeUntil;
@@ -60,6 +63,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     public MemoryMatchGame Game => game;
     bool UsesSharedInventory => sharedInventoryBar != null;
     bool UsesRepairTable => repairTablePrompt != null;
+    bool ExitReached => exitDoor != null && exitDoor.IsDemoCompleted;
     bool NearTerminal
     {
         get
@@ -90,7 +94,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         Bind(replayButton, Restart); Bind(completeHomeButton, ReturnToMenu);
         if (continueButton != null) Bind(continueButton, ContinueToLevelThree);
         Bind(confirmRestartButton, Restart); Bind(cancelRestartButton, OpenPause);
-        Bind(closePuzzleButton, ClosePuzzle); Bind(completeRoomButton, ClosePuzzle);
+        Bind(closePuzzleButton, ClosePuzzle);
         if (roulette != null)
         {
             Bind(openRouletteButton, OpenRoulette);
@@ -121,15 +125,19 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     }
     void Update()
     {
+        if (ExitReached)
+        {
+            if (currentPopup != complete) Show(complete);
+            return;
+        }
         var keyboard = Application.isFocused ? Keyboard.current : null;
         if (started && keyboard?.escapeKey.wasPressedThisFrame == true)
         {
-            if (UsesSharedInventory && currentPopup == failure) return;
+            if (currentPopup == complete || (UsesSharedInventory && currentPopup == failure)) return;
             if (UsesSharedInventory && currentPopup == sharedInventoryBar.Popup) ShowInventoryPopup(null);
             else if (currentPopup != null && currentPopup == inventoryMenu) CloseInventory();
             else if (currentPopup == restartConfirm) OpenPause();
             else if (currentPopup == pause || (roulette != null && currentPopup == roulette)) Resume();
-            else if (currentPopup == complete) ClosePuzzle();
             else if (puzzleOpen) ClosePuzzle();
             else OpenPause();
         }
@@ -141,28 +149,46 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         if (keyboard?.eKey.wasPressedThisFrame == true) TryOpenNearbyPuzzle();
         if (UsesSharedInventory)
         {
-            if (started && !game.Complete && oxygen.Oxygen <= 0 && currentPopup != failure) Show(failure);
+            if (started && oxygen.Oxygen <= 0 && currentPopup != failure) Show(failure);
             if (CanExplore) sharedInventoryBar.HandleSlotHotkeys(keyboard);
             RefreshOxygen();
         }
-        if (game.Tick(Time.deltaTime)) { statusLabel.text = "Try another pair. Remember what you saw."; Refresh(); RestorePuzzleFocus(); }
+        bool showingHint = game.ShowingHint;
+        if (game.Tick(Time.deltaTime))
+        {
+            statusLabel.text = showingHint ? "Try matching the cards you just saw." : "Try another pair. Remember what you saw.";
+            Refresh();
+            RestorePuzzleFocus();
+        }
+        ShowPendingHint();
         int seconds = Mathf.FloorToInt(game.Elapsed);
         if (seconds != shownSeconds) { shownSeconds = seconds; timeLabel.text = FormatTime(seconds); }
         RefreshRepairTablePrompt();
     }
     void TryOpenNearbyPuzzle()
     {
-        if (CanExplore && NearTerminal && (!UsesSharedInventory || !oxygen.EquipmentFailed))
+        if (!game.Complete && CanExplore && NearTerminal && (!UsesSharedInventory || !oxygen.EquipmentFailed))
             OpenPuzzle();
+    }
+
+    void ShowPendingHint()
+    {
+        if (hintUsed || !puzzleOpen || game.Paused || game.Complete || game.Resolving || game.First >= 0 ||
+            !UsesSharedInventory || !oxygen.HintActive) return;
+
+        hintUsed = true;
+        statusLabel.text = game.RevealUnseenCards() ? "Fate revealed the unseen cards. Remember where they are."
+            : "No unseen cards remain for Fate to reveal.";
+        Refresh();
     }
 
     void RefreshRepairTablePrompt()
     {
         if (!UsesRepairTable) return;
-        bool show = CanExplore && NearTerminal;
+        bool show = !game.Complete && CanExplore && NearTerminal;
         if (show)
             repairTablePrompt.text = UsesSharedInventory && oxygen.EquipmentFailed ? "REPAIR TABLE OFFLINE"
-                : game.Complete ? "POWER CELL ONLINE  /  E TO REVIEW" : "E  /  USE REPAIR TABLE";
+                : "E  /  USE REPAIR TABLE";
         repairTablePrompt.gameObject.SetActive(show);
     }
 
@@ -176,9 +202,9 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     }
     public void OpenPuzzle()
     {
-        if (!started) return;
-        puzzleOpen = true; Show(game.Complete ? complete : null); Refresh();
-        if (!game.Complete) closePuzzleButton.Select();
+        if (!started || game.Complete) return;
+        puzzleOpen = true; Show(null); Refresh();
+        closePuzzleButton.Select();
     }
     public void ClosePuzzle() { puzzleOpen = false; Show(null); Refresh(); openRouletteButton?.Select(); }
     public void OpenInventory()
@@ -213,7 +239,9 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         {
             string restored = UsesRepairTable ? "The power cell is online." : "The pattern terminal is restored.";
             summaryLabel.text = $"All 6 pairs matched\n{game.Moves} moves  /  {FormatTime(Mathf.FloorToInt(game.Elapsed))}\n{restored}";
-            Show(complete);
+            exitDoor.Open();
+            if (roomObjective != null) roomObjective.text = "Walk to the open exit.";
+            ClosePuzzle();
         }
         Refresh();
         if (result == MemoryMatchGame.Pick.Match) RestorePuzzleFocus();
@@ -264,14 +292,14 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         resultType.text = index < 4 ? "HELPFUL  /  SPIN USED" : "HARMFUL  /  SPIN USED";
         resultTitle.text = RouletteOutcomes[index].name;
         resultDetail.text = RouletteOutcomes[index].detail;
-        if (UsesRepairTable && oxygen.ActiveOutcome == "HINT")
-            resultDetail.text = "The repair table is on the left side of the room. Approach it and press E.";
         if (UsesRepairTable && oxygen.ActiveOutcome == "EQUIPMENT FAILURE")
             resultDetail.text = "The repair table is temporarily offline.";
     }
     public void AskRestart() => Show(restartConfirm);
     public void Restart()
     {
+        if (AstryxSceneFlow.Load(gameObject.scene.name)) return;
+        exitDoor.RestoreState(false);
         puzzleOpen = !UsesRepairTable || (puzzleOpen && NearTerminal);
         game.Reset(); shownSeconds = -1; started = true;
         Show(null); statusLabel.text = "A fresh shuffle. Find all six pairs."; Refresh();
@@ -289,7 +317,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
 
     void ContinueToLevelThree()
     {
-        if (game.Complete && !AstryxSceneFlow.Load(AstryxSceneFlow.LevelThree))
+        if (ExitReached && !AstryxSceneFlow.Load(AstryxSceneFlow.LevelThree))
             Debug.LogError("Level 3 is unavailable in the active scene list.", this);
     }
     void Show(GameObject popup)
@@ -311,7 +339,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             sharedHudInput.interactable = popup == null;
             sharedHudInput.blocksRaycasts = popup == null;
             failure.SetActive(popup == failure);
-            oxygen.SetPaused(!started || popup != null || game.Complete);
+            oxygen.SetPaused(!started || popup != null);
         }
         else inventoryMenu.SetActive(popup == inventoryMenu);
         puzzleContent.SetActive(puzzleOpen);

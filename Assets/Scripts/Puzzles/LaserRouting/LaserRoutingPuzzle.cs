@@ -214,7 +214,7 @@ public class LaserRoutingPuzzle : MonoBehaviour
         if (objective == null || (exitDoor != null && exitDoor.IsDemoCompleted)) return;
         int pod = Mathf.FloorToInt(charge * 100f);
         if (podReady)
-            objective.text = "Pod charged! Get in: reach the exit and press E.";
+            objective.text = "Pod charged! Walk to the open escape pod.";
         else if (blobBlocking)
             objective.text = $"The blob is blocking the beam! Lure it away, or into the airlock. Pod {pod}%";
         else
