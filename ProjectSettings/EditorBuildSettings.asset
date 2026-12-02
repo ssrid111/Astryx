@@ -20,7 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level4 Distress Beacon.unity
     guid: d22a12757fb84bd4c87236eb0177078a
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Level5.unity
     guid: 8e66a789934b343858327108f9e60af5
   - enabled: 1

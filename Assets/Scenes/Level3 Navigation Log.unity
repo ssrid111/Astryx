@@ -4088,9 +4088,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text
-      value: Press E at the panel above the lights to read the riddle. Press E beside
-        the wall symbols in the right order to unlock the exit. Wrong guesses cost
-        oxygen.
+      value: Press E at the panel above the lights to read the riddle. Activate the wall symbols in order, then walk to the open exit. Wrong guesses cost oxygen.
       objectReference: {fileID: 0}
     - target: {fileID: 7100000203, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_AnchoredPosition.y

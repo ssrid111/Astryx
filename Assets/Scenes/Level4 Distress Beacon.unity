@@ -13216,8 +13216,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text
-      value: Spin Fate Roulette, then use Station 1 to isolate the star and collect
-        the Crystal. Insert it at Station 2, tune to 64 MHz and transmit.
+      value: Spin Fate Roulette. Isolate the star signal at Station 1 and take the Crystal to Station 2. Tune to 64 MHz, transmit, and walk to the open exit.
       objectReference: {fileID: 0}
     - target: {fileID: 7100000214, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -13561,7 +13560,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000421, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text
-      value: Distress signal transmitted. The beacon is repaired.
+      value: Distress signal sent. You reached the exit.
       objectReference: {fileID: 0}
     - target: {fileID: 7100000423, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_SizeDelta.x
@@ -13690,7 +13689,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000959, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: nextLevelScene
-      value: Level5
+      value: Level5 Reactor Escape
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

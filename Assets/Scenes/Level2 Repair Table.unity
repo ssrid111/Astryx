@@ -7765,7 +7765,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: This clears your current pairs, moves, and elapsed time.
+  m_text: Restarting resets the room, oxygen, and card puzzle.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9978,7 +9978,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: START A FRESH SHUFFLE?
+  m_text: RESTART LEVEL?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -13169,13 +13169,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text
-      value: Walk left to the repair table and press E. Match six pairs to reconnect
-        the power cell before your oxygen runs out.
+      value: Press E at the repair table on the left. Match six pairs to restore the power cell, then walk to the open exit.
       objectReference: {fileID: 0}
     - target: {fileID: 7100000205, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text
-      value: "WASD to move   \u2022   E to interact   \u2022   1\u20135 to inspect
-        items"
+      value: "WASD to move  /  E to interact  /  1 and 2 for inventory"
       objectReference: {fileID: 0}
     - target: {fileID: 7100000213, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text
@@ -13183,11 +13181,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000357, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text
-      value: Oxygen pauses while this menu is open. Restarting shuffles the cards.
+      value: Oxygen pauses here. Restarting reloads the level.
       objectReference: {fileID: 0}
     - target: {fileID: 7100000365, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text
-      value: RESTART PUZZLE
+      value: RESTART LEVEL
       objectReference: {fileID: 0}
     - target: {fileID: 7100000374, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_text

@@ -1344,6 +1344,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 7100000201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: Find the repair cable. Press E at the broken power panel to restore power, then walk to the open exit before oxygen runs out.
+      objectReference: {fileID: 0}
     - target: {fileID: 7100000001, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_Name
       value: Astryx UI

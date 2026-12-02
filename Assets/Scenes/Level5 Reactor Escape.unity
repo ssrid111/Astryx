@@ -9498,6 +9498,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 7100000063, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: CHARGE THE ESCAPE POD
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000067, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: Press E at mirrors to guide the beam to the pod.
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000197, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: Escape the Reactor
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: Press E at the mirrors to guide the laser into the pod receiver. Reroute the beam when the reactor shifts, then walk to the open pod to escape.
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000357, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: Oxygen and the meltdown countdown pause here.
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000365, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: RESTART LEVEL
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000421, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: The escape pod launched. You escaped the ship.
+      objectReference: {fileID: 0}
     - target: {fileID: 7100000001, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_Name
       value: Astryx UI
@@ -9824,47 +9852,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 428123867}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: Save
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: AstryxUI, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_IntArgument
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_BoolArgument
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_FloatArgument
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_StringArgument
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 7100000366, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 7100000367, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_IsActive
