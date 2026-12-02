@@ -244,6 +244,22 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7100000901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7100000012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0822bb911fa4ef09694445ff3568afb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OxygenMeter
+  percentageLabel: {fileID: 7100000023}
+  statusLabel: {fileID: 7100000035}
+  fill: {fileID: 7100000031}
+  lowOxygenThreshold: 25
 --- !u!1 &7100000016
 GameObject:
   m_ObjectHideFlags: 0
@@ -384,7 +400,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: OXYGEN  78%
+  m_text: OXYGEN  100%
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1936,6 +1952,47 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7100000900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7100000077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e074a011ec0c496f838b7c1f0b52d063, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryBar
+  slots:
+  - {fileID: 7100000097}
+  - {fileID: 7100000106}
+  - {fileID: 7100000115}
+  - {fileID: 7100000124}
+  - {fileID: 7100000133}
+  - {fileID: 7100000476}
+  labels:
+  - {fileID: 7100000096}
+  - {fileID: 7100000105}
+  - {fileID: 7100000114}
+  - {fileID: 7100000123}
+  - {fileID: 7100000132}
+  - {fileID: 7100000475}
+  icons:
+  - {fileID: 7100000527}
+  - {fileID: 7100000535}
+  - {fileID: 7100000543}
+  - {fileID: 7100000551}
+  - {fileID: 7100000559}
+  - {fileID: 7100000567}
+  cableIcon: {fileID: 2800000, guid: 220cd4699994f52428efbd973e994a58, type: 3}
+  canisterIcon: {fileID: 2800000, guid: 0c9a122c8e62fd941b59a7d47bf5e088, type: 3}
+  popup: {fileID: 7100000477}
+  close: {fileID: 7100000505}
+  yes: {fileID: 7100000514}
+  no: {fileID: 7100000523}
+  itemTitle: {fileID: 7100000492}
+  itemDescription: {fileID: 7100000496}
 --- !u!1 &7100000081
 GameObject:
   m_ObjectHideFlags: 0
@@ -14383,60 +14440,3 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!114 &7100000900
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7100000077}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e074a011ec0c496f838b7c1f0b52d063, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::InventoryBar
-  slots:
-  - {fileID: 7100000097}
-  - {fileID: 7100000106}
-  - {fileID: 7100000115}
-  - {fileID: 7100000124}
-  - {fileID: 7100000133}
-  - {fileID: 7100000476}
-  labels:
-  - {fileID: 7100000096}
-  - {fileID: 7100000105}
-  - {fileID: 7100000114}
-  - {fileID: 7100000123}
-  - {fileID: 7100000132}
-  - {fileID: 7100000475}
-  icons:
-  - {fileID: 7100000527}
-  - {fileID: 7100000535}
-  - {fileID: 7100000543}
-  - {fileID: 7100000551}
-  - {fileID: 7100000559}
-  - {fileID: 7100000567}
-  cableIcon: {fileID: 2800000, guid: 220cd4699994f52428efbd973e994a58, type: 3}
-  canisterIcon: {fileID: 2800000, guid: 0c9a122c8e62fd941b59a7d47bf5e088, type: 3}
-  popup: {fileID: 7100000477}
-  close: {fileID: 7100000505}
-  yes: {fileID: 7100000514}
-  no: {fileID: 7100000523}
-  itemTitle: {fileID: 7100000492}
-  itemDescription: {fileID: 7100000496}
---- !u!114 &7100000901
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7100000012}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d0822bb911fa4ef09694445ff3568afb, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::OxygenMeter
-  percentageLabel: {fileID: 7100000023}
-  statusLabel: {fileID: 7100000035}
-  fill: {fileID: 7100000031}
-  lowOxygenThreshold: 25

@@ -3112,7 +3112,7 @@ MonoBehaviour:
   inventory: {fileID: 428123869}
   ghost: {fileID: 2034593885}
   bonusCanister: {fileID: 7100000576}
-  startingOxygen: 78
+  startingOxygen: 100
   oxygenDrainPerSecond: 1
   drainOxygen: 1
   oxygenReserveItem: O2 Canister

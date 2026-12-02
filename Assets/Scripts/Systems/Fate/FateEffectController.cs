@@ -16,8 +16,9 @@ public class FateEffectController : MonoBehaviour
     [SerializeField] private OxygenCanister bonusCanister;
 
     [Header("Oxygen = ambient survival resource")]
-    [SerializeField] private float startingOxygen       = 78f;
+    [SerializeField] private float startingOxygen       = 100f;
     [SerializeField] private float oxygenDrainPerSecond = 1f;
+    [Tooltip("Turn off for playtesting without oxygen drain, including drain from the ghost.")]
     [SerializeField] private bool  drainOxygen          = true;
     [SerializeField] private string oxygenReserveItem   = "O2 Canister";
     [SerializeField] private float  reserveRefillAmount = 25f;
