@@ -19,7 +19,7 @@ public sealed class AstryxMainMenuView : IDisposable
     public bool IsModalOpen => !modal.ClassListContains("hidden");
 
     public AstryxMainMenuView(VisualElement root, Action start, Action quit,
-        Action<float> volumeChanged, float initialVolume, Action startLevelTwo = null, bool initialReducedMotion = false, Action<bool> motionChanged = null)
+        Action<float> volumeChanged, float initialVolume, Action startLevelTwo = null, bool initialReducedMotion = false, Action<bool> motionChanged = null, Action startLevelThree = null, Action startLevelFour = null)
     {
         this.root = root;
         this.start = start;
@@ -33,6 +33,8 @@ public sealed class AstryxMainMenuView : IDisposable
         Bind("level-select", () => Open(4, "Choose your level", "level-select"));
         Bind("mission-one", () => this.start?.Invoke());
         Bind("mission-two", () => startLevelTwo?.Invoke());
+        Bind("mission-three", () => startLevelThree?.Invoke());
+        Bind("mission-four", () => startLevelFour?.Invoke());
         Bind("how-to-play", () => Open(0, "How to play", "how-to-play"));
         Bind("settings", () => Open(1, "Settings", "settings"));
         Bind("credits", () => Open(2, "The crew behind Astryx", "credits"));
@@ -119,6 +121,8 @@ public sealed class AstryxMainMenuView : IDisposable
         root.Q<Button>("back").SetEnabled(!starting);
         root.Q<Button>("mission-one").SetEnabled(!starting);
         root.Q<Button>("mission-two").SetEnabled(!starting);
+        root.Q<Button>("mission-three").SetEnabled(!starting);
+        root.Q<Button>("mission-four").SetEnabled(!starting);
         root.Q<Button>("start-mission").text = starting ? "LAUNCHING…" : "START GAME    →";
     }
     public void Dispose()

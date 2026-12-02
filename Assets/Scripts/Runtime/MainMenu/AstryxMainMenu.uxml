@@ -30,7 +30,7 @@
         </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement class="adventure-column" picking-mode="Ignore">
-        <ui:VisualElement class="mission-sticker"><ui:Label text="EXPLORE THE UNKNOWN" class="sticker-kicker" /><ui:Label text="One ship. Two missions." class="sticker-title" /></ui:VisualElement>
+        <ui:VisualElement class="mission-sticker"><ui:Label text="EXPLORE THE UNKNOWN" class="sticker-kicker" /><ui:Label text="One ship. Four missions." class="sticker-title" /></ui:VisualElement>
         <ui:VisualElement class="portrait-disc">
           <ui:VisualElement name="astronaut-art" class="astronaut-art" />
           <ui:VisualElement class="spark spark-one" /><ui:VisualElement class="spark spark-two" />
@@ -49,9 +49,13 @@
             <ui:Label text="Explore the ship, collect the repair cable, fix the power panel, and reach the exit. Watch your oxygen and the alien threat warning." />
             <ui:Label text="LEVEL 02 / MATCH THE PATTERNS" class="section-title" />
             <ui:Label text="Explore the room and open the pattern terminal. Turn over two cards with the same pattern. Find all 6 pairs across 12 cards; mismatches turn back over. There is no time limit." />
+            <ui:Label text="LEVEL 03 / THE WALL RIDDLE" class="section-title" />
+            <ui:Label text="Read the terminal riddle and press the wall symbols in order. Open the hatch, collect the cable, repair the panel, and reach the exit." />
+            <ui:Label text="LEVEL 04 / THE DISTRESS BEACON" class="section-title" />
+            <ui:Label text="Toggle the signal filters until only the star remains. Collect the Frequency Crystal, install it at the beacon, align the waves with the dial, and transmit." />
             <ui:Label text="W A S D     Move your astronaut" class="control-line" />
             <ui:Label text="E                  Interact with nearby objects" class="control-line" />
-            <ui:Label text="I                   Inventory in Level 2" class="control-line" />
+            <ui:Label text="I                   Inventory in Level 4" class="control-line" />
             <ui:Label text="Esc              Close a popup / pause" class="control-line" />
             <ui:Label text="Click cards to reveal them. Open Inventory to inspect collected items in a grid." class="note" />
           </ui:VisualElement>
@@ -74,6 +78,10 @@
             <ui:Label text="Explore the ship, repair the power panel, and reach the exit." class="note" />
             <ui:Button name="mission-two" text="LEVEL 02 / MATCH THE PATTERNS" class="primary" />
             <ui:Label text="12 cards. 6 pairs. Restore the pattern terminal at your own pace." class="note" />
+            <ui:Button name="mission-three" text="LEVEL 03 / THE WALL RIDDLE" class="primary" />
+            <ui:Label text="Decode the wall symbols, release the repair cable, and restore power." class="note" />
+            <ui:Button name="mission-four" text="LEVEL 04 / THE DISTRESS BEACON" class="primary" />
+            <ui:Label text="Isolate a signal to earn a crystal, then install it and tune the beacon." class="note" />
           </ui:VisualElement>
           <ui:VisualElement name="quit-content" class="hidden"><ui:Label text="Ready to leave the stars behind?" /><ui:Button name="confirm-quit" text="QUIT GAME" class="primary" /></ui:VisualElement>
         </ui:ScrollView>

@@ -36,7 +36,8 @@ public sealed class AstryxMainMenu : MonoBehaviour
         AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, AudioListener.volume));
         view = new AstryxMainMenuView(document.rootVisualElement, StartMission, Quit,
             SetVolume, AudioListener.volume, () => LoadMission(levelTwoScene),
-            PlayerPrefs.GetInt(MotionKey, 0) == 1, SetReducedMotion);
+            PlayerPrefs.GetInt(MotionKey, 0) == 1, SetReducedMotion,
+            () => LoadMission(AstryxSceneFlow.LevelThree), () => LoadMission(AstryxSceneFlow.LevelFour));
     }
     void OnDisable() { PlayerPrefs.Save(); view?.Dispose(); view = null; }
     void SetVolume(float volume)

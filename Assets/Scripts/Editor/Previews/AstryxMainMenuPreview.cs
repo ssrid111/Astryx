@@ -26,7 +26,9 @@ public sealed class AstryxMainMenuPreview : EditorWindow
         view = new AstryxMainMenuView(rootVisualElement,
             () => view.ShowStatus("Preview ready. In the game, this opens Level 1: Restore the Power."),
             () => view.ShowStatus("Preview only. Quit closes the standalone game."),
-            _ => { }, 1f, () => view.ShowStatus("Preview: Level 2 opens the 12-card matching game."));
+            _ => { }, 1f, () => view.ShowStatus("Preview: Level 2 opens the 12-card matching game."),
+            startLevelThree: () => view.ShowStatus("Preview: Level 3 opens the wall riddle."),
+            startLevelFour: () => view.ShowStatus("Preview: Level 4 opens the distress beacon room."));
     }
     void OnDisable() { view?.Dispose(); view = null; }
 
