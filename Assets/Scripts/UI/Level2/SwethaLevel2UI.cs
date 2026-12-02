@@ -71,19 +71,19 @@ public sealed class SwethaLevel2UI : MonoBehaviour
                 return gap.isValid && gap.distance <= RepairTableReach;
             }
 
-            return playerMovement != null && terminal != null &&
-                ((Vector2)(playerMovement.transform.position - terminal.position)).sqrMagnitude <= 2.25f;
+            if (playerMovement == null || terminal == null) return false;
+            Vector2 playerEdge = playerCollider != null
+                ? playerCollider.ClosestPoint(terminal.position)
+                : (Vector2)playerMovement.transform.position;
+            return (playerEdge - (Vector2)terminal.position).sqrMagnitude <= 2.25f;
         }
     }
 
     void Awake()
     {
         game = new MemoryMatchGame();
-        if (UsesRepairTable && playerMovement != null && terminal != null)
-        {
-            playerCollider = playerMovement.GetComponent<Collider2D>();
-            repairTableCollider = terminal.GetComponent<Collider2D>();
-        }
+        if (playerMovement != null) playerCollider = playerMovement.GetComponent<Collider2D>();
+        if (UsesRepairTable && terminal != null) repairTableCollider = terminal.GetComponent<Collider2D>();
         progress.type = Image.Type.Simple;
         Bind(startButton, Begin); Bind(pauseButton, OpenPause); Bind(resumeButton, Resume);
         Bind(restartButton, AskRestart); Bind(homeButton, ReturnToMenu);
@@ -166,7 +166,14 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         repairTablePrompt.gameObject.SetActive(show);
     }
 
-    public void Begin() { started = true; puzzleOpen = false; Show(null); Refresh(); openRouletteButton?.Select(); }
+    public void Begin()
+    {
+        started = true;
+        puzzleOpen = false;
+        // The original Level 2 entry opens the cards; the repair-table variant keeps its room interaction.
+        if (!UsesRepairTable) OpenPuzzle();
+        else { Show(null); Refresh(); openRouletteButton?.Select(); }
+    }
     public void OpenPuzzle()
     {
         if (!started) return;
