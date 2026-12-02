@@ -47,8 +47,9 @@ public sealed class AstryxUI : MonoBehaviour
     BlobThreatUI.ThreatState threatState;
     Vector2 threatDirection;
     bool showThreatDirection;
+    string[] outcomes;
 
-    static readonly string[] Outcomes = {
+    static readonly string[] DefaultOutcomes = {
         FateEffectController.CanisterReward, FateEffectController.OxygenRefill, "HINT", "NEW TOOL",
         "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", FateEffectController.GhostEncounter
     };
@@ -60,6 +61,13 @@ public sealed class AstryxUI : MonoBehaviour
         "Lock one inventory slot.", "Equipment failure lasts 5 seconds.",
         "Visibility drops for 5 seconds.", "A ghost will enter the room when you return. Keep your distance to avoid extra oxygen drain."
     };
+
+    void Awake()
+    {
+        if (fate == null) return;
+        outcomes = (string[])DefaultOutcomes.Clone();
+        outcomes[outcomes.Length - 1] = fate.FinalRouletteOutcome;
+    }
 
     void Start()
     {
@@ -131,7 +139,7 @@ public sealed class AstryxUI : MonoBehaviour
         spinButton.interactable = !fate.SpinUsed;
         if (!fate.SpinUsed) return;
         resultType.text = "SPIN USED";
-        int result = System.Array.IndexOf(Outcomes, fate.ActiveOutcome);
+        int result = System.Array.IndexOf(outcomes, fate.ActiveOutcome);
         if (result < 0)
         {
             resultTitle.text = string.IsNullOrEmpty(fate.ActiveOutcome) ? "Spin used" : fate.ActiveOutcome;
@@ -140,14 +148,19 @@ public sealed class AstryxUI : MonoBehaviour
         }
         wheel.localRotation = Quaternion.Euler(0, 0, result * 45f);
         resultType.text = result < 4 ? "HELPFUL  /  SPIN USED" : "HARMFUL  /  SPIN USED";
-        resultTitle.text = Outcomes[result];
-        resultDetail.text = Outcomes[result] == "HINT" ? roomHint : Details[result];
+        resultTitle.text = outcomes[result];
+        resultDetail.text = outcomes[result] switch
+        {
+            "HINT" => roomHint,
+            FateEffectController.OxygenLoss => $"Immediately loses {FateEffectController.OxygenLossAmount:0} oxygen points.",
+            _ => Details[result]
+        };
     }
 
     public void Spin()
     {
         if (fate.SpinUsed) return;
-        fate.ApplyOutcome(Outcomes[Random.Range(0, Outcomes.Length)]);
+        fate.ApplyOutcome(outcomes[Random.Range(0, outcomes.Length)]);
         RefreshRoulette();
     }
 
@@ -193,12 +206,13 @@ public sealed class AstryxUI : MonoBehaviour
     public void OpenRoulette() { RefreshRoulette(); Show(roulette); }
 
 #if UNITY_EDITOR
+    public string[] PreviewOutcomes => outcomes;
     public bool CanPreviewFate => roulette != null && fate != null && !fate.SpinUsed &&
         (currentMenu == null || currentMenu == roulette) && fate.Oxygen > 0f && !exitDoor.IsDemoCompleted;
 
     public void PreviewFate(string outcome)
     {
-        if (!CanPreviewFate || System.Array.IndexOf(Outcomes, outcome) < 0) return;
+        if (!CanPreviewFate || System.Array.IndexOf(outcomes, outcome) < 0) return;
         OpenRoulette();
         fate.ApplyOutcome(outcome);
         RefreshRoulette();

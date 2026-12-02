@@ -64,7 +64,7 @@ public class LaserRoutingPuzzle : MonoBehaviour
     [SerializeField] private Color          beamCore = new Color(1f, 0.96f, 0.85f);
     [SerializeField] private Color          beamGlow = new Color(1f, 0.42f, 0.2f, 0.45f);
     [SerializeField] private float          blobBlockRadius = 0.5f;
-    [SerializeField] private float          summonBlobAfter = 12f;   // seconds of play before the blob comes out
+    [SerializeField] private float          summonBlobAfter = 20f;   // seconds of play before the blob comes out
 
     [Header("Charge")]
     [SerializeField] private float secondsPerHalf  = 4f;    // steady beam time for 0 -> 50% and 50 -> 100%

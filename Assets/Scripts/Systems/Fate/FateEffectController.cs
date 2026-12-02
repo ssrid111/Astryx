@@ -7,12 +7,15 @@ public class FateEffectController : MonoBehaviour
     public const string CanisterReward = "OXYGEN CANISTER";
     public const string OxygenRefill = "OXYGEN REFILL";
     public const float OxygenRefillAmount = 25f;
+    public const string OxygenLoss = "OXYGEN LOSS";
+    public const float OxygenLossAmount = 25f;
     public const string GhostEncounter = "GHOST";
 
     [Header("Room systems")]
     [SerializeField] private PuzzleTimer     puzzleTimer;
     [SerializeField] private InventorySystem inventory;
     [SerializeField] private BlobAlienController ghost;
+    [SerializeField] private bool oxygenLossReplacesGhost;
     [SerializeField] private OxygenCanister bonusCanister;
 
     [Header("Oxygen = ambient survival resource")]
@@ -44,6 +47,7 @@ public class FateEffectController : MonoBehaviour
     public bool   HazardActive         { get; private set; }   // HAZARD this room -> alien moves faster
     public bool   SpinUsed             { get; private set; }   // one free spin per mission (kept after room clears)
     public float  OxygenCanisterRefill => reserveRefillAmount;
+    public string FinalRouletteOutcome => oxygenLossReplacesGhost ? OxygenLoss : GhostEncounter;
 
     public bool IsOxygenCanister(string itemName) => itemName == oxygenReserveItem;
 
@@ -79,8 +83,8 @@ public class FateEffectController : MonoBehaviour
     // Refill oxygen (capped at 100%). Used by canisters and the room-repair bonus.
     public void AddOxygen(float amount)
     {
-        oxygen = Mathf.Min(100f, oxygen + amount);
-        Debug.Log($"[OXYGEN] +{amount:0}% -> {oxygen:0}%");
+        oxygen = Mathf.Clamp(oxygen + amount, 0f, 100f);
+        Debug.Log($"[OXYGEN] {amount:+0;-0;0}% -> {oxygen:0}%");
     }
 
     // Extra oxygen drain on top of the normal rate (the alien sets this while close).
@@ -120,6 +124,9 @@ public class FateEffectController : MonoBehaviour
                 break;
             case OxygenRefill:
                 AddOxygen(OxygenRefillAmount);
+                break;
+            case OxygenLoss:
+                AddOxygen(-OxygenLossAmount);
                 break;
             case "IMMUNITY":
                 Immunity = true;
@@ -241,7 +248,7 @@ public class FateEffectController : MonoBehaviour
     private void TestApplyRandom()
     {
         string[] all = { CanisterReward, OxygenRefill, "HINT", "NEW TOOL",
-                         "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", GhostEncounter };
+                         "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", FinalRouletteOutcome };
         ApplyOutcome(all[Random.Range(0, all.Length)]);
     }
 

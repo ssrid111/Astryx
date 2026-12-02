@@ -1136,7 +1136,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FateEffectController
   puzzleTimer: {fileID: 0}
   inventory: {fileID: 428123869}
-  ghost: {fileID: 2034593885}
+  ghost: {fileID: 0}
+  oxygenLossReplacesGhost: 1
   bonusCanister: {fileID: 7100000576}
   startingOxygen: 100
   oxygenDrainPerSecond: 0.8
@@ -1932,7 +1933,7 @@ MonoBehaviour:
   beamCore: {r: 1, g: 0.96, b: 0.85, a: 1}
   beamGlow: {r: 1, g: 0.42, b: 0.2, a: 0.45}
   blobBlockRadius: 0.5
-  summonBlobAfter: 12
+  summonBlobAfter: 20
   secondsPerHalf: 4
   decayPerSecond: 0.05
   firstCountdown: 90

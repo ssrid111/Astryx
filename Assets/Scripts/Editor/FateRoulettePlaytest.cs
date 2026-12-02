@@ -20,7 +20,6 @@ sealed class FateRoulettePlaytest : EditorWindow
 
     void OnGUI()
     {
-        selectedOutcome = EditorGUILayout.Popup("Outcome", selectedOutcome, Outcomes);
         if (!EditorApplication.isPlaying)
         {
             EditorGUILayout.HelpBox("Enter Play Mode in a gameplay level.", MessageType.Info);
@@ -38,6 +37,8 @@ sealed class FateRoulettePlaytest : EditorWindow
         }
 
         EditorGUILayout.LabelField("Active Level", scene.name);
+        var outcomes = patternUI != null ? Outcomes : levelUI.PreviewOutcomes;
+        selectedOutcome = EditorGUILayout.Popup("Outcome", selectedOutcome, outcomes);
         bool ready = patternUI != null ? patternUI.CanPreviewFate : levelUI.CanPreviewFate;
         if (!ready)
             EditorGUILayout.HelpBox("Start the mission and return to room exploration. If the spin is already used, start a fresh Play Mode run.", MessageType.Info);
@@ -45,7 +46,7 @@ sealed class FateRoulettePlaytest : EditorWindow
         using (new EditorGUI.DisabledScope(!ready))
         {
             if (!GUILayout.Button("Show Selected Result")) return;
-            string outcome = Outcomes[selectedOutcome];
+            string outcome = outcomes[selectedOutcome];
             if (patternUI != null) patternUI.PreviewFate(outcome);
             else levelUI.PreviewFate(outcome);
         }
