@@ -10,6 +10,9 @@ public sealed class InventoryBar : MonoBehaviour
     [SerializeField] TMP_Text[] labels;
     [SerializeField] RawImage[] icons;
     [SerializeField] Texture2D cableIcon, canisterIcon;
+    [Header("Optional room component")]
+    [SerializeField] string componentName,componentDescription;
+    [SerializeField] Texture2D componentIcon;
     [SerializeField] GameObject popup;
     [SerializeField] Button close, yes, no;
     [SerializeField] TMP_Text itemTitle, itemDescription;
@@ -86,7 +89,7 @@ public sealed class InventoryBar : MonoBehaviour
             var item = inventory.Slots[index];
             bool isCanister = !item.IsEmpty && oxygen.IsOxygenCanister(item.itemName);
             string label = item.isLocked ? "Locked" : item.IsEmpty ? "Empty" : isCanister ? "O2 canister" : item.itemName;
-            DrawSlot(i, label, isCanister ? canisterIcon : null, item.isLocked);
+            DrawSlot(i, label, isCanister ? canisterIcon : item.itemName == componentName ? componentIcon : null, item.isLocked);
         }
     }
 
@@ -125,7 +128,7 @@ public sealed class InventoryBar : MonoBehaviour
             else if (item.isLocked)
                 itemDescription.text = "This slot is locked.";
             else if (!item.IsEmpty)
-                itemDescription.text = "This item is stored in your inventory.";
+                itemDescription.text = item.itemName==componentName?componentDescription:"This item is stored in your inventory.";
         }
 
         bool canConfirm = pendingCanister >= 0;
