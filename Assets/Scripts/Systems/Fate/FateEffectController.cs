@@ -5,6 +5,8 @@ using UnityEngine;
 public class FateEffectController : MonoBehaviour
 {
     public const string CanisterReward = "OXYGEN CANISTER";
+    public const string OxygenRefill = "OXYGEN REFILL";
+    public const float OxygenRefillAmount = 25f;
     public const string GhostEncounter = "GHOST";
 
     [Header("Room systems")]
@@ -104,7 +106,7 @@ public class FateEffectController : MonoBehaviour
     }
 
     // Called automatically when the player spins the wheel in the UI.
-    public void ApplyOutcome(string outcome)
+    public void ApplyOutcome(string outcome, bool pauseTimedEffects = false)
     {
         ActiveOutcome = outcome;
         SpinUsed = true;
@@ -115,6 +117,9 @@ public class FateEffectController : MonoBehaviour
             // ---- Helpful (buffs) ----
             case CanisterReward:
                 if (bonusCanister != null) bonusCanister.gameObject.SetActive(true);
+                break;
+            case OxygenRefill:
+                AddOxygen(OxygenRefillAmount);
                 break;
             case "IMMUNITY":
                 Immunity = true;
@@ -137,10 +142,10 @@ public class FateEffectController : MonoBehaviour
                 if (inventory != null) inventory.LockSlot();
                 break;
             case "EQUIPMENT FAILURE":
-                StartCoroutine(EquipmentFailureRoutine());
+                StartCoroutine(EquipmentFailureRoutine(pauseTimedEffects));
                 break;
             case "REDUCED VISION":
-                StartCoroutine(ReducedVisionRoutine());                  // real: dims screen 5s
+                StartCoroutine(ReducedVisionRoutine(pauseTimedEffects));
                 break;
             case "HAZARD":
                 if (puzzleTimer != null) puzzleTimer.RemoveTime(hazardSeconds);  // real: timer drops -15
@@ -157,22 +162,37 @@ public class FateEffectController : MonoBehaviour
 
     // ---- timed debuffs -------------------------------------------------------
 
-    private IEnumerator EquipmentFailureRoutine()
+    private IEnumerator EquipmentFailureRoutine(bool pauseTimedEffects)
     {
         EquipmentFailed = true;
         Debug.Log($"[FATE] Equipment failure active for {equipmentFailureSeconds:0}s.");
-        yield return new WaitForSeconds(equipmentFailureSeconds);
+        yield return WaitForEffect(equipmentFailureSeconds, pauseTimedEffects);
         EquipmentFailed = false;
         Debug.Log("[FATE] Equipment failure expired.");
     }
 
-    private IEnumerator ReducedVisionRoutine()
+    private IEnumerator ReducedVisionRoutine(bool pauseTimedEffects)
     {
         VisibilityMultiplier = reducedVisionMul;
         Debug.Log($"[FATE] REDUCED VISION -> screen dimmed for {reducedVisionSeconds:0}s.");
-        yield return new WaitForSeconds(reducedVisionSeconds);
+        yield return WaitForEffect(reducedVisionSeconds, pauseTimedEffects);
         VisibilityMultiplier = 1f;
         Debug.Log("[FATE] REDUCED VISION expired -> visibility restored.");
+    }
+
+    private IEnumerator WaitForEffect(float seconds, bool pauseTimedEffects)
+    {
+        if (!pauseTimedEffects)
+        {
+            yield return new WaitForSeconds(seconds);
+            yield break;
+        }
+
+        while (seconds > 0f)
+        {
+            yield return null;
+            if (!paused) seconds -= Time.deltaTime;
+        }
     }
 
     // ---- Room completion: clear per-room modifiers (spec: ClearModifier) -----

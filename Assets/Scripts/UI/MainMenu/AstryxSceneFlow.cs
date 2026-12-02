@@ -31,7 +31,6 @@ public sealed class AstryxSceneFlow : MonoBehaviour
     void SceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (scene.name != LevelOne) return;
-        // Add navigation to the existing Canvas at runtime, without resaving the teammate's scene.
         foreach (var root in scene.GetRootGameObjects())
         {
             var ui = root.GetComponentInChildren<AstryxUI>(true);
@@ -46,19 +45,8 @@ public sealed class AstryxSceneFlow : MonoBehaviour
                 button.onClick.AddListener(() => { if (!LoadMenu()) Debug.LogError("Main menu scene is unavailable."); });
                 button.GetComponentInChildren<TMP_Text>().text = "MAIN MENU";
             }
-            var close = canvas.transform.Find("Mission Complete/Panel/Close");
-            if (close == null) continue;
-            var source = close.GetComponent<Button>();
-            var next = Instantiate(source, source.transform.parent);
-            next.name = "Continue to Level 2";
-            var left = (RectTransform)source.transform;
-            var right = (RectTransform)next.transform;
-            var center = left.anchoredPosition;
-            left.sizeDelta = right.sizeDelta = new Vector2(300, left.sizeDelta.y);
-            left.anchoredPosition = center + new Vector2(-165, 0);
-            right.anchoredPosition = center + new Vector2(165, 0);
-            next.GetComponentInChildren<TMP_Text>().text = "LEVEL 2";
-            next.onClick = new Button.ButtonClickedEvent();
+            var next = canvas.transform.Find("Mission Complete/Panel/Continue to Level 2")?.GetComponent<Button>();
+            if (next == null) continue;
             next.onClick.AddListener(() => { if (!Load(LevelTwo)) Debug.LogError("Level 2 scene is unavailable."); });
         }
     }

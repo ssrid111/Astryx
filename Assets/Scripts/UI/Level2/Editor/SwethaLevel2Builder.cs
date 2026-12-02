@@ -88,18 +88,13 @@ public static class SwethaLevel2Builder
         puzzle.gameObject.AddComponent<UImage>().color = new Color(.12f,.10f,.22f,.76f);
         Set("puzzleContent", puzzle.gameObject);
 
-        var pairs = Panel("Pair Progress", stage, new Vector2(-565, 360), new Vector2(350, 105));
-        pairs.anchorMin=pairs.anchorMax=new Vector2(.5f,1);pairs.anchoredPosition=new Vector2(-565,-90);
+        var pairs = Panel("Pair Progress", stage, new Vector2(0, 360), new Vector2(350, 105));
+        pairs.anchorMin=pairs.anchorMax=new Vector2(.5f,1);pairs.anchoredPosition=new Vector2(0,-90);
         Set("pairsLabel", Text("Pairs", pairs, "PAIRS  0 / 6", new Vector2(0, 21), new Vector2(300, 35), 26, true));
         Text("Pair explanation", pairs, "6 patterns • 12 cards", new Vector2(0, -13), new Vector2(300, 27), 18);
         var track = Rect("Progress track", pairs); Place(track, new Vector2(0, -36), new Vector2(290, 8)); track.gameObject.AddComponent<UImage>().color = new Color32(216, 210, 229, 255);
         var fill = Rect("Progress fill", track); Stretch(fill);var fillImage=fill.gameObject.AddComponent<UImage>();fillImage.color=new Color32(65,177,143,255);fillImage.type=UImage.Type.Simple;
         Set("progress", fillImage);
-        var stats = Panel("Moves and Time", stage, new Vector2(-110, 360), new Vector2(485, 105));
-        stats.anchorMin=stats.anchorMax=new Vector2(.5f,1);stats.anchoredPosition=new Vector2(-110,-90);
-        Set("movesLabel", Text("Moves", stats, "MOVES  0", new Vector2(-110, 15), new Vector2(220, 34), 26, true));
-        Set("timeLabel", Text("Time", stats, "00:00", new Vector2(130, 15), new Vector2(190, 34), 26, true));
-        Text("Stats note", stats, "Time runs only while the puzzle is open. No time limit.", new Vector2(0, -24), new Vector2(440, 28), 16);
         var mission = Panel("Level 2 Mission", stage, new Vector2(510, 360), new Vector2(465, 105));
         mission.anchorMin=mission.anchorMax=new Vector2(.5f,1);mission.anchoredPosition=new Vector2(510,-90);
         Text("Mission", mission, "LEVEL 02 / PATTERN TERMINAL", new Vector2(-25, 18), new Vector2(370, 32), 20, true);
@@ -107,7 +102,9 @@ public static class SwethaLevel2Builder
         Set("pauseButton", Button("Pause", mission, "II", new Vector2(175, -12), new Vector2(60, 47), Purple));
 
         var board = Panel("Pattern Terminal", puzzle, new Vector2(0, -4), new Vector2(1130, 575));
-        Text("Board heading", board, "FIND THE MATCHING SIGNALS", new Vector2(0, 250), new Vector2(1000, 40), 23, true);
+        Text("Board heading", board, "FIND THE MATCHING SIGNALS", new Vector2(0, 250), new Vector2(500, 40), 23, true);
+        Set("movesLabel", Text("Moves", board, "MOVES  0", new Vector2(-410, 250), new Vector2(220, 34), 26, true));
+        Set("timeLabel", Text("Time", board, "00:00", new Vector2(410, 250), new Vector2(190, 34), 26, true));
         var buttons = new UButton[12]; var images = new UImage[12]; var labels = new TMP_Text[12];
         for (int i = 0; i < 12; i++)
         {
@@ -126,12 +123,14 @@ public static class SwethaLevel2Builder
         Set("statusLabel", Text("Game status", statusBar, "Choose two cards with the same pattern.", Vector2.zero, new Vector2(1080, 42), 21, true));
         Set("closePuzzleButton", Button("Back to Room", puzzle, "BACK TO ROOM / ESC", new Vector2(0,-400), new Vector2(380,50), Purple));
         var roomHud = Rect("Room HUD", stage); Stretch(roomHud); Set("roomHud", roomHud.gameObject);
-        var notice = Panel("Room Notice", roomHud, new Vector2(-155,-235), new Vector2(870,48));
-        notice.anchorMin=notice.anchorMax=new Vector2(.5f,0);notice.anchoredPosition=new Vector2(-155,215);
-        Set("roomNoticeLabel", Text("Room Notice Text", notice, "WASD / Move    E / Pick up nearby items    I / Inventory", Vector2.zero, new Vector2(840,38), 18));
-        var terminalButton = Button("Open Pattern Terminal", roomHud, "PATTERN TERMINAL", new Vector2(590,-235), new Vector2(275,50), Purple);
-        var terminalRect=(RectTransform)terminalButton.transform;terminalRect.anchorMin=terminalRect.anchorMax=new Vector2(.5f,0);terminalRect.anchoredPosition=new Vector2(590,215);
-        Set("openPuzzleButton", terminalButton);
+        var terminalPrompt = Text("Terminal Interaction Prompt", roomHud, "E / OPEN PATTERN TERMINAL", Vector2.zero, new Vector2(360, 38), 20, true);
+        terminalPrompt.gameObject.SetActive(false);
+        Set("terminalPrompt", terminalPrompt);
+        var pickupNotice = Text("Pickup Feedback", roomHud, "", Vector2.zero, new Vector2(662, 34), 20, true);
+        pickupNotice.rectTransform.anchorMin = pickupNotice.rectTransform.anchorMax = new Vector2(.5f, 0);
+        pickupNotice.rectTransform.anchoredPosition = new Vector2(0, 194);
+        pickupNotice.gameObject.SetActive(false);
+        Set("pickupNotice", pickupNotice);
         var inventoryGrid = BuildInventory(stage, roomHud, ui, inventory);
         Set("inventoryGrid", inventoryGrid);
         foreach (var pickup in roots.SelectMany(r=>r.GetComponentsInChildren<OxygenCanister>(true)))
@@ -147,7 +146,7 @@ public static class SwethaLevel2Builder
         var brief = Popup("Level 2 Brief", stage, "MATCH THE PATTERNS"); Set("brief", brief.parent.gameObject);
         Text("Brief eyebrow", brief, "LEVEL 02 / THE PATTERN TERMINAL", new Vector2(0, 128), new Vector2(720, 30), 18, true).color = Purple;
         Text("Brief instructions", brief, "Explore the room and collect useful supplies.\nOpen the pattern terminal and match all six pairs.\nUse the inventory grid to inspect what you carry.", new Vector2(0, 10), new Vector2(720, 150), 25);
-        Text("Brief note", brief, "No time limit. Take a moment to remember each pattern.", new Vector2(0, -100), new Vector2(740, 40), 18);
+        Text("Brief controls", brief, "WASD to move   •   E to interact   •   I to open inventory", new Vector2(0, -100), new Vector2(740, 40), 18);
         Set("startButton", Button("Begin", brief, "ENTER THE ROOM", new Vector2(0, -174), new Vector2(440, 64), Purple));
 
         var pause = Popup("Level 2 Pause", stage, "TAKE A BREATHER");Set("pause", pause.parent.gameObject);

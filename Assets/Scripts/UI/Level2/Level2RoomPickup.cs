@@ -33,7 +33,6 @@ public sealed class Level2RoomPickup : MonoBehaviour
             || ((Vector2)(player.transform.position - transform.position)).sqrMagnitude > interactionDistance * interactionDistance)
             return false;
         if (!inventory.AddItem(itemName)) { owner.SetRoomNotice("Inventory full. This item stays in the room."); return false; }
-        owner.SetRoomNotice(itemName + " added to your inventory.");
         gameObject.SetActive(false); return true;
     }
 }
