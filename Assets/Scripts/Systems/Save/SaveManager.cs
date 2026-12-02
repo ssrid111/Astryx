@@ -13,6 +13,7 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private RepairCablePickup cablePickup;
     [SerializeField] private RepairPanel repairPanel;
     [SerializeField] private ExitDoor exitDoor;
+    [SerializeField] private WallSequencePuzzle wallRiddle;
 
     public string SavePath => Path.Combine(Application.persistentDataPath, "astryx-demo-save.json");
 
@@ -34,11 +35,11 @@ public class SaveManager : MonoBehaviour
 
     private bool IsConfigured()
     {
-        if (playerInventory != null && cablePickup != null && repairPanel != null
-            && exitDoor != null && repairPanel.CanRestore && exitDoor.CanRestore)
+        if (playerInventory != null && exitDoor != null && exitDoor.CanRestore &&
+            (wallRiddle != null || (cablePickup != null && repairPanel != null && repairPanel.CanRestore)))
             return true;
 
-        Debug.LogWarning("Configura las cuatro referencias de SaveManager y los sprites del panel y puerta.", this);
+        Debug.LogWarning("Configure SaveManager with the player, exit, and room puzzle references.", this);
         return false;
     }
 
@@ -53,11 +54,12 @@ public class SaveManager : MonoBehaviour
             saveVersion = CurrentVersion,
             sceneName = SceneManager.GetActiveScene().name,
             playerPosition = new PlayerPositionData { x = position.x, y = position.y, z = position.z },
-            inventory = playerInventory.HasRepairCable
+            inventory = wallRiddle == null && playerInventory.HasRepairCable
                 ? new[] { new InventoryItemData { itemId = CableId, quantity = 1 } }
                 : Array.Empty<InventoryItemData>(),
-            spaceship = new SpaceshipData { powerRepaired = repairPanel.IsRepaired },
-            cableCollected = cablePickup.IsCollected,
+            spaceship = new SpaceshipData { powerRepaired = repairPanel != null && repairPanel.IsRepaired },
+            cableCollected = cablePickup != null && cablePickup.IsCollected,
+            wallRiddleSolved = wallRiddle != null && wallRiddle.Solved,
             demoCompleted = exitDoor.IsDemoCompleted
         };
 
@@ -100,10 +102,19 @@ public class SaveManager : MonoBehaviour
             Validate(data); // Do not mutate the scene until all data is checked.
 
             bool hasCable = data.inventory.Length == 1;
-            playerInventory.RestoreState(hasCable);
-            cablePickup.RestoreState(data.cableCollected);
-            repairPanel.RestoreState(data.spaceship.powerRepaired);
-            exitDoor.RestoreState(data.demoCompleted);
+            playerInventory.RestoreState(wallRiddle == null && hasCable);
+            bool riddleSolved = false;
+            if (wallRiddle != null)
+            {
+                riddleSolved = data.wallRiddleSolved || data.cableCollected;
+                wallRiddle.RestoreSolved(riddleSolved);
+            }
+            else
+            {
+                cablePickup.RestoreState(data.cableCollected);
+                repairPanel.RestoreState(data.spaceship.powerRepaired);
+            }
+            exitDoor.RestoreState(data.demoCompleted, riddleSolved);
 
             Vector3 position = new Vector3(data.playerPosition.x, data.playerPosition.y, data.playerPosition.z);
             Rigidbody2D body = playerInventory.GetComponent<Rigidbody2D>();
@@ -124,7 +135,7 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    private static void Validate(GameData data)
+    private void Validate(GameData data)
     {
         if (data == null || data.saveVersion != CurrentVersion)
             throw new ArgumentException("Formato o version de guardado incompatible.");
@@ -143,7 +154,7 @@ public class SaveManager : MonoBehaviour
         bool hasCable = data.inventory.Length == 1;
         if (data.cableCollected != (hasCable || data.spaceship.powerRepaired)
             || (hasCable && data.spaceship.powerRepaired)
-            || (data.demoCompleted && !data.spaceship.powerRepaired))
+            || (data.demoCompleted && !data.spaceship.powerRepaired && !(wallRiddle != null && data.wallRiddleSolved)))
             throw new ArgumentException("El estado del cable, panel y salida es inconsistente.");
     }
 

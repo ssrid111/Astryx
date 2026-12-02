@@ -1,27 +1,25 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // =============================================================================
 // WallSequencePuzzle
 // Author: Hamitha Viyyapu
 //
-// Level 3 puzzle. The repair cable is locked in a floor hatch. The riddle on
-// the terminal tells the order of the symbol buttons on the walls; pressing
-// them in that order opens the hatch. Then the room plays like Level 1
-// (cable -> power panel -> exit).
+// The locked exit displays the riddle. Pressing the wall symbols in the
+// correct order opens the exit.
 //   - Wrong button: progress resets, the player loses oxygen, the screen
 //     shakes and every symbol slides to a different wall spot.
 //   - EQUIPMENT FAILURE: the buttons are offline until it expires.
 //   - HINT: the next correct button pulses.
 // =============================================================================
+[DefaultExecutionOrder(-5)]
 public class WallSequencePuzzle : MonoBehaviour
 {
     [Header("Room")]
     [SerializeField] private FateEffectController fate;
-    [SerializeField] private PlayerInventory      player;
-    [SerializeField] private RepairCablePickup    cable;
-    [SerializeField] private RepairPanel          panel;
+    [SerializeField] private ExitDoor             exitDoor;
 
     [Header("Puzzle")]
     [SerializeField] private WallButton[] buttons;
@@ -31,26 +29,19 @@ public class WallSequencePuzzle : MonoBehaviour
     [SerializeField] private float        shuffleDelay   = 0.35f;
     [SerializeField] private float        shuffleSeconds = 0.6f;
 
-    [Header("Terminal")]
-    [SerializeField] private Transform        terminal;
-    [SerializeField] private GameObject       riddlePanel;
-    [SerializeField] private TextMeshPro      riddleText;
+    [Header("Riddle")]
+    [SerializeField] private AstryxUI         roomUI;
+    [SerializeField] private TMP_Text         riddleText;
     [SerializeField, TextArea(4, 10)] private string riddle;
-    [SerializeField] private float            readDistance = 1.8f;
     [SerializeField] private SpriteRenderer[] progressLights;
-
-    [Header("Hatch")]
-    [SerializeField] private Transform      hatchLid;
-    [SerializeField] private SpriteRenderer hatchGlow;
-    [SerializeField] private float          lidSlide = 0.9f;
-    [SerializeField] private TextMeshPro    hatchLabel;
 
     [Header("Feel")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip   correctClip;
     [SerializeField] private AudioClip   wrongClip;
     [SerializeField] private AudioClip   solvedClip;
-    [SerializeField] private AudioClip   hatchClip;
+    [SerializeField] private AudioClip   doorOpeningClip;
+    [SerializeField] private float       solvedOxygenBonus = 15f;
     [SerializeField] private CameraShake cameraShake;
     [SerializeField] private float       shakeAmount  = 0.18f;
     [SerializeField] private float       shakeSeconds = 0.35f;
@@ -73,28 +64,12 @@ public class WallSequencePuzzle : MonoBehaviour
     {
         sequence = new WallSequence(order);
         if (riddleText != null) riddleText.text = riddle;
-        if (riddlePanel != null) riddlePanel.SetActive(false);
-        if (cable != null) cable.gameObject.SetActive(false);   // starts locked in the hatch
-        if (hatchGlow != null) hatchGlow.enabled = false;
         UpdateLights();
     }
 
     private void Update()
     {
-        // A loaded save where the cable was already taken or used -> hatch is open.
-        if (!Solved && cable != null && player != null && panel != null
-            && (cable.IsCollected || player.HasRepairCable || panel.IsRepaired))
-        {
-            sequence.ForceSolved();
-            UpdateLights();
-            SetHatchOpen(1f);
-        }
-
-        // Keep the cable inside the closed hatch (loading can switch it back on).
-        if (!Solved && cable != null && cable.gameObject.activeSelf)
-            cable.gameObject.SetActive(false);
-
-        ShowRiddleWhenClose();
+        ReadRiddleOnInteract();
 
         string next = fate != null && fate.HintActive ? sequence.NextSymbol : null;
         foreach (WallButton button in buttons)
@@ -132,7 +107,14 @@ public class WallSequencePuzzle : MonoBehaviour
 
             case WallSequence.Result.Solved:
                 FlashAll(correctColor, 1.2f);
-                StartCoroutine(OpenHatch());
+                Play(solvedClip);
+                Play(doorOpeningClip);
+                if (exitDoor != null) exitDoor.Open();
+                if (fate != null)
+                {
+                    fate.ClearEffects();
+                    fate.AddOxygen(solvedOxygenBonus);
+                }
                 break;
         }
         UpdateLights();
@@ -155,42 +137,11 @@ public class WallSequencePuzzle : MonoBehaviour
         shuffling = false;
     }
 
-    private IEnumerator OpenHatch()
+    public void RestoreSolved(bool solved)
     {
-        Play(solvedClip);
-        yield return new WaitForSeconds(0.5f);
-        Play(hatchClip);
-
-        const float seconds = 0.8f;
-        for (float t = 0f; t < seconds; t += Time.deltaTime)
-        {
-            SetHatchOpen(t / seconds);
-            yield return null;
-        }
-        SetHatchOpen(1f);
-
-        if (cable != null) cable.gameObject.SetActive(true);
-        Debug.Log("[RIDDLE] Sequence complete -> the floor hatch opened. The repair cable is free.");
-    }
-
-    // 0 = closed, 1 = lid slid aside and the opening glows.
-    private Vector3 lidClosed;
-    private bool lidStored;
-    private void SetHatchOpen(float amount)
-    {
-        if (hatchLid != null)
-        {
-            if (!lidStored) { lidClosed = hatchLid.localPosition; lidStored = true; }
-            hatchLid.localPosition = lidClosed + Vector3.right * lidSlide * amount;
-            var lid = hatchLid.GetComponent<SpriteRenderer>();
-            if (lid != null) { Color c = lid.color; c.a = 1f - 0.6f * amount; lid.color = c; }
-        }
-        if (hatchGlow != null)
-        {
-            hatchGlow.enabled = amount > 0f;
-            Color g = hatchGlow.color; g.a = 0.7f * amount; hatchGlow.color = g;
-        }
-        if (hatchLabel != null && amount >= 1f) hatchLabel.text = "HATCH  <size=70%>(open)</size>";
+        sequence = new WallSequence(order);
+        if (solved) sequence.ForceSolved();
+        UpdateLights();
     }
 
     private void Play(AudioClip clip)
@@ -204,12 +155,11 @@ public class WallSequencePuzzle : MonoBehaviour
             if (button != null) button.Flash(color, seconds);
     }
 
-    private void ShowRiddleWhenClose()
+    private void ReadRiddleOnInteract()
     {
-        if (riddlePanel == null || terminal == null || player == null) return;
-        Vector2 offset = (Vector2)player.transform.position - (Vector2)terminal.position;
-        bool close = offset.sqrMagnitude <= readDistance * readDistance;
-        if (riddlePanel.activeSelf != close) riddlePanel.SetActive(close);
+        if (Solved || roomUI == null || exitDoor == null || !exitDoor.PlayerInRange || !Application.isFocused ||
+            Keyboard.current?.eKey.wasPressedThisFrame != true) return;
+        roomUI.OpenReadingPanel();
     }
 
     private void UpdateLights()

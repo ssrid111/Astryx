@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class ExitDoor : MonoBehaviour
 {
     [SerializeField] private RepairPanel repairPanel;
+    [SerializeField] private FateEffectController fate;
     [SerializeField] private PlayerInventory playerInventory;
     [SerializeField] private Sprite openSprite;
     [SerializeField, Min(0.1f)] private float interactionDistance = 1.5f;
@@ -14,13 +15,25 @@ public class ExitDoor : MonoBehaviour
 
     private SpriteRenderer spriteRenderer;
     private Sprite closedSprite;
+    private int openedFrame = -1;
 
     public bool CanRestore => openSprite != null;
 
-    public void RestoreState(bool completed)
+    public bool PlayerInRange => playerInventory != null &&
+        ((Vector2)(playerInventory.transform.position - transform.position)).sqrMagnitude <= interactionDistance * interactionDistance;
+
+    public void Open()
+    {
+        if (IsOpen || openSprite == null) return;
+        IsOpen = true;
+        openedFrame = Time.frameCount;
+        spriteRenderer.sprite = openSprite;
+    }
+
+    public void RestoreState(bool completed, bool riddleSolved = false)
     {
         IsDemoCompleted = completed;
-        IsOpen = repairPanel.IsRepaired;
+        IsOpen = repairPanel != null ? repairPanel.IsRepaired : riddleSolved;
         spriteRenderer.sprite = IsOpen ? openSprite : closedSprite;
         PlayerMovement movement = playerInventory.GetComponent<PlayerMovement>();
         if (movement != null)
@@ -35,45 +48,42 @@ public class ExitDoor : MonoBehaviour
 
     private void Update()
     {
-        if (IsDemoCompleted || repairPanel == null || playerInventory == null)
+        if (IsDemoCompleted || playerInventory == null || (fate != null && fate.IsPaused))
             return;
 
-        if (!IsOpen && repairPanel.IsRepaired && openSprite != null)
+        if (!IsOpen && repairPanel != null && repairPanel.IsRepaired && openSprite != null)
         {
-            IsOpen = true;
-            spriteRenderer.sprite = openSprite;
+            Open();
             Debug.Log("Salida desbloqueada. Acercate a la puerta y pulsa E.", this);
         }
 
         if (!Application.isFocused)
             return;
 
-        Vector2 offset = (Vector2)playerInventory.transform.position - (Vector2)transform.position;
-        if (offset.sqrMagnitude > interactionDistance * interactionDistance)
+        if (!PlayerInRange)
             return;
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || !keyboard.eKey.wasPressedThisFrame)
             return;
 
-        if (!repairPanel.IsRepaired)
+        if (!IsOpen)
         {
-            Debug.Log("La salida necesita energia. Repara el panel primero.", this);
+            if (repairPanel != null && !repairPanel.IsRepaired)
+                Debug.Log("La salida necesita energia. Repara el panel primero.", this);
+            else if (openSprite == null)
+                Debug.LogWarning("Asigna DoorOpen al campo Open Sprite de ExitDoor.", this);
             return;
         }
 
-        if (openSprite == null)
-        {
-            Debug.LogWarning("Asigna DoorOpen al campo Open Sprite de ExitDoor.", this);
-            return;
-        }
+        if (repairPanel == null && openedFrame == Time.frameCount) return;
 
         IsDemoCompleted = true;
         PlayerMovement movement = playerInventory.GetComponent<PlayerMovement>();
         if (movement != null)
             movement.enabled = false;
 
-        Debug.Log("Demo completada. Has restaurado la energia y alcanzado la salida.", this);
+        Debug.Log("Mission complete. You reached the exit.", this);
     }
 
     private void OnDrawGizmosSelected()

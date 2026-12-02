@@ -18,6 +18,7 @@ public sealed class AstryxUI : MonoBehaviour
 
     [Header("Canvas")]
     [SerializeField] GameObject hud, brief, roulette, pause, complete, failure, threat;
+    [SerializeField] GameObject readingPanel;
     [SerializeField] CanvasGroup hudInput;
     [SerializeField] OxygenMeter oxygenMeter;
     // The Level 2 editor builder reads this reference to reuse its font.
@@ -32,11 +33,13 @@ public sealed class AstryxUI : MonoBehaviour
     [SerializeField, TextArea] string roomHint;
 
     [SerializeField] InventoryBar inventoryBar;
-    [SerializeField] bool reserveRepairCableSlot=true;
+    [SerializeField] bool reserveRepairCableSlot = true;
     public bool IsMenuOpen=>currentMenu!=null;
     public void OpenExternalMenu(GameObject panel)=>Show(panel);
 
     GameObject currentMenu;
+    PlayerMovement suspendedMovement;
+    bool ReadingPanelOpen => readingPanel != null && currentMenu == readingPanel;
     bool completedShown;
     float nextRefresh;
     BlobThreatUI.ThreatState threatState;
@@ -58,7 +61,7 @@ public sealed class AstryxUI : MonoBehaviour
 
     void Start()
     {
-        inventoryBar.Bind(inventory, fate, reserveRepairCableSlot?playerInventory:null, () => currentMenu == null, Show, Refresh);
+        inventoryBar.Bind(inventory, fate, reserveRepairCableSlot ? playerInventory : null, () => currentMenu == null, Show, Refresh);
         OpenBrief();
         Refresh();
     }
@@ -85,7 +88,7 @@ public sealed class AstryxUI : MonoBehaviour
     void Refresh()
     {
         float oxygen = fate.Oxygen;
-        oxygenMeter.Show(oxygen);
+        oxygenMeter.Show(oxygen, ReadingPanelOpen);
         modifier.text = fate.EquipmentFailed ? "Equipment failure"
             : fate.VisibilityMultiplier < 1 ? "Reduced visibility"
             : fate.Immunity ? "Immunity ready"
@@ -94,9 +97,11 @@ public sealed class AstryxUI : MonoBehaviour
         dimmer.color = new Color(0, 0, 0, 1f - fate.VisibilityMultiplier);
 
         bool done = exitDoor.IsDemoCompleted;
-        objective.text = done ? "Mission complete" : repairPanel.IsRepaired
-            ? "Reach the exit and press E." : playerInventory.HasRepairCable
-            ? "Find the power panel and press E." : "Find the repair cable and press E.";
+        if (done) objective.text = "Mission complete";
+        else if (exitDoor.IsOpen || (repairPanel != null && repairPanel.IsRepaired))
+            objective.text = "Reach the exit and press E.";
+        else if (repairPanel != null)
+            objective.text = playerInventory.HasRepairCable ? "Find the power panel and press E." : "Find the repair cable and press E.";
 
         inventoryBar.Refresh();
         RefreshRoulette();
@@ -147,6 +152,12 @@ public sealed class AstryxUI : MonoBehaviour
     public void CloseMenu() => Show(null);
     public void OpenBrief() => Show(brief);
 
+    public void OpenReadingPanel()
+    {
+        if (readingPanel != null && currentMenu == null && fate.Oxygen > 0f)
+            Show(readingPanel);
+    }
+
     public void OpenRoulette() { RefreshRoulette(); Show(roulette); }
     public void OpenPause()
     {
@@ -158,11 +169,25 @@ public sealed class AstryxUI : MonoBehaviour
     {
         if (currentMenu != null) currentMenu.SetActive(false);
         currentMenu = menu;
-        hud.SetActive(menu == null || menu == inventoryBar.Popup || menu == roulette);
+        bool reading = ReadingPanelOpen;
+        hud.SetActive(menu == null || menu == inventoryBar.Popup || menu == roulette || reading);
+        inventoryBar.gameObject.SetActive(!reading);
+        hudInput.alpha = reading ? .55f : 1f;
         hudInput.interactable = menu == null;
         hudInput.blocksRaycasts = menu == null;
+        if (reading && playerInventory.TryGetComponent<PlayerMovement>(out var movement) && movement.enabled)
+        {
+            suspendedMovement = movement;
+            suspendedMovement.enabled = false;
+        }
+        else if (!reading && suspendedMovement != null)
+        {
+            suspendedMovement.enabled = true;
+            suspendedMovement = null;
+        }
         if (menu != null) menu.SetActive(true);
         fate.SetPaused(menu != null);
+        oxygenMeter.Show(fate.Oxygen, reading);
         var first = (menu ?? hud).GetComponentInChildren<Button>();
         eventSystem.SetSelectedGameObject(first != null ? first.gameObject : null);
         UpdateThreat();

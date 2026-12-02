@@ -11,6 +11,7 @@ public class GameData
     public SpaceshipData spaceship;
     public bool cableCollected;
     public bool demoCompleted;
+    public bool wallRiddleSolved;
 }
 
 [Serializable]
