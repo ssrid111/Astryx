@@ -32,6 +32,9 @@ public sealed class AstryxUI : MonoBehaviour
     [SerializeField, TextArea] string roomHint;
 
     [SerializeField] InventoryBar inventoryBar;
+    [SerializeField] bool reserveRepairCableSlot=true;
+    public bool IsMenuOpen=>currentMenu!=null;
+    public void OpenExternalMenu(GameObject panel)=>Show(panel);
 
     GameObject currentMenu;
     bool completedShown;
@@ -55,7 +58,7 @@ public sealed class AstryxUI : MonoBehaviour
 
     void Start()
     {
-        inventoryBar.Bind(inventory, fate, playerInventory, () => currentMenu == null, Show, Refresh);
+        inventoryBar.Bind(inventory, fate, reserveRepairCableSlot?playerInventory:null, () => currentMenu == null, Show, Refresh);
         OpenBrief();
         Refresh();
     }
@@ -111,7 +114,7 @@ public sealed class AstryxUI : MonoBehaviour
         if (!done && oxygen <= 0)
         {
             failureTitle.text = "Out of oxygen";
-            failureDetail.text = "Open the mission menu to load a saved game.";
+            failureDetail.text = roomSave.enabled ? "Open the mission menu to load a saved game." : "Restart the level from the mission menu.";
             if (currentMenu == null || currentMenu == roulette) Show(failure);
         }
     }
