@@ -101,7 +101,7 @@ public sealed class AstryxUI : MonoBehaviour
         bool done = exitDoor.IsDemoCompleted;
         if (done) objective.text = "Mission complete";
         else if (exitDoor.IsOpen || (repairPanel != null && repairPanel.IsRepaired))
-            objective.text = "Reach the exit and press E.";
+            objective.text = "Walk to the open exit.";
         else if (repairPanel != null)
             objective.text = playerInventory.HasRepairCable ? "Find the power panel and press E." : "Find the repair cable and press E.";
 
@@ -151,7 +151,10 @@ public sealed class AstryxUI : MonoBehaviour
         RefreshRoulette();
     }
 
-    public void CloseMenu() => Show(null);
+    public void CloseMenu()
+    {
+        if (currentMenu != complete) Show(null);
+    }
     public void OpenBrief() => Show(brief);
 
     public void OpenReadingPanel()

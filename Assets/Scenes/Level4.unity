@@ -14072,10 +14072,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6586184046543625220, guid: d23e9c081715e2b449558a86b3a0f420, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6586184046543625220, guid: d23e9c081715e2b449558a86b3a0f420, type: 3}
       propertyPath: repairPanel
       value:
       objectReference: {fileID: 1322806454}
@@ -14083,6 +14079,10 @@ PrefabInstance:
       propertyPath: playerInventory
       value:
       objectReference: {fileID: 826803043}
+    - target: {fileID: 6586184046543625220, guid: d23e9c081715e2b449558a86b3a0f420, type: 3}
+      propertyPath: fate
+      value:
+      objectReference: {fileID: 428123868}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

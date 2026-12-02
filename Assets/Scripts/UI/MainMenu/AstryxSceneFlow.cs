@@ -14,8 +14,8 @@ public sealed class AstryxSceneFlow : MonoBehaviour
     void Start()
     {
         if (nextLevelButton != null)
-            nextLevelButton.interactable = !string.IsNullOrEmpty(nextLevelScene) &&
-                Application.CanStreamedLevelBeLoaded(nextLevelScene);
+            nextLevelButton.gameObject.SetActive(!string.IsNullOrEmpty(nextLevelScene) &&
+                Application.CanStreamedLevelBeLoaded(nextLevelScene));
     }
     public static bool LoadMenu() => Load(MenuScene);
     public static bool Load(string scene)
@@ -27,6 +27,8 @@ public sealed class AstryxSceneFlow : MonoBehaviour
     {
         if (!LoadMenu()) Debug.LogError("Main menu scene is unavailable.", this);
     }
+
+    public void ReplayLevel() => Load(gameObject.scene.name);
 
     public void ContinueToNextLevel()
     {

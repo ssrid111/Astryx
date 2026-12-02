@@ -51,6 +51,32 @@ public sealed class MemoryMatchGameTests
         Assert.IsTrue(game.Complete);Assert.AreEqual(6,game.Moves);Assert.AreEqual(6,game.Pairs);
         game.Tick(100);Assert.AreEqual(12,game.Elapsed);Assert.AreEqual(MemoryMatchGame.Pick.Ignored,game.Choose(0));
     }
+    [Test] public void HintRevealsAllUnseenCardsForThreeSecondsWithoutScoring()
+    {
+        var game = Make();
+        int other = Enumerable.Range(1, MemoryMatchGame.CardCount - 1).First(i => game.PatternAt(i) != game.PatternAt(0));
+        game.Choose(0);
+        game.Choose(other);
+        game.Tick(1f);
+
+        Assert.IsTrue(game.RevealUnseenCards());
+        var revealed = Enumerable.Range(0, MemoryMatchGame.CardCount).Where(game.IsFaceUp).ToArray();
+        Assert.AreEqual(MemoryMatchGame.CardCount - 2, revealed.Length);
+        Assert.IsFalse(revealed.Contains(0));
+        Assert.IsFalse(revealed.Contains(other));
+        Assert.AreEqual(0, game.Pairs);
+        Assert.AreEqual(1, game.Moves);
+
+        game.SetPaused(true);
+        Assert.IsFalse(game.Tick(10f));
+        Assert.IsTrue(game.ShowingHint);
+        game.SetPaused(false);
+        Assert.IsFalse(game.Tick(2.75f));
+        Assert.IsTrue(revealed.All(game.IsFaceUp));
+        Assert.IsTrue(game.Tick(.25f));
+        Assert.IsFalse(revealed.Any(game.IsFaceUp));
+        Assert.IsFalse(game.RevealUnseenCards());
+    }
     [Test] public void RestartClearsAllTransientState()
     {
         var game=Make();game.Choose(0);game.Tick(10);var before=Enumerable.Range(0,12).Select(game.PatternAt).ToArray();game.Reset();

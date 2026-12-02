@@ -35,7 +35,7 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     public bool CrystalCollected {get;private set;}
     public bool CrystalInstalled {get;private set;}
     public bool Complete {get;private set;}
-    public bool CanExplore=>!roomUI.IsMenuOpen&&!loading&&!Complete&&fate.Oxygen>0;
+    public bool CanExplore=>!roomUI.IsMenuOpen&&!loading&&!exitDoor.IsDemoCompleted&&fate.Oxygen>0;
     public bool Aligned=>CrystalInstalled&&Mathf.Abs(frequencyDial.value-64)<=2;
 
     void Start()
@@ -52,7 +52,7 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     }
     void InteractNearby()
     {
-        if (!CanExplore) return;
+        if (!CanExplore || Complete) return;
         if (crystalObject.activeSelf && NearCrystal()) CollectCrystal();
         else if (NearStation(decoderStation, decoderFootprint)) OpenDecoder();
         else if (NearStation(beaconStation, beaconFootprint)) OpenBeacon();
@@ -61,8 +61,7 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     {
         player.enabled=CanExplore;
         foreach(var pickup in pickups)if(pickup!=null)pickup.enabled=CanExplore&&!Complete;
-        if(Complete&&!fate.IsPaused)fate.SetPaused(true);
-        objective.text=Complete?"Distress call sent. Mission complete.":!fate.SpinUsed?"Spin Fate Roulette before using the stations.":
+        objective.text=exitDoor.IsDemoCompleted?"Mission complete":Complete?"Distress call sent. Walk to the open exit.":!fate.SpinUsed?"Spin Fate Roulette before using the stations.":
             CrystalInstalled?"Tune Station 2 and transmit.":CrystalCollected?"Take the Crystal to Station 2.":
             SignalClear?filterFeedback??"Collect the Crystal at Station 1.":"Use Station 1 to isolate the star signal.";
         if (decoderLabel != null)
@@ -86,7 +85,7 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     void RefreshStationLabel(TMP_Text label, string title, Transform station, Collider2D footprint)
     {
         string text = title;
-        if (CanExplore && NearStation(station, footprint))
+        if (CanExplore && !Complete && NearStation(station, footprint))
             text += fate.EquipmentFailed ? " / OFFLINE" : " / E";
         if (label.text != text) label.text = text;
     }
@@ -126,7 +125,7 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     {
         if(!beaconPopup.activeInHierarchy||!Aligned||Complete||fate.EquipmentFailed||fate.Oxygen<=0||loading)return;
         Complete=true;fate.ClearEffects();roomUI.CloseMenu();
-        completionPanel.RestoreState(true);exitDoor.RestoreState(true);Refresh();
+        completionPanel.RestoreState(true);exitDoor.Open();Refresh();
     }
     public void RestartLevel()=>Load(gameObject.scene.name);
     public void FinishMission()=>Load(AstryxSceneFlow.MenuScene);
