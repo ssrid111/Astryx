@@ -25,13 +25,16 @@ public static class RepairTableSceneSetup
         var data = new SerializedObject(ui);
         var player = (PlayerMovement)data.FindProperty("playerMovement").objectReferenceValue;
         var playerCollider = player.GetComponent<BoxCollider2D>();
-        Vector2 size = new Vector2(0.8f, 1f);
+        Vector2 size = new Vector2(0.8f, 0.55f);
+        Vector2 offset = new Vector2(0f, -0.225f);
         Vector2 clearance = Vector2.Scale(playerCollider.size - size, player.transform.lossyScale) * .5f;
+        float offsetChangeY = (offset.y - playerCollider.offset.y) * player.transform.lossyScale.y;
         playerCollider.size = size;
+        playerCollider.offset = offset;
         PrefabUtility.RecordPrefabInstancePropertyModifications(playerCollider);
 
-        ExtendWall(roots, "Walltop", Vector2.down * clearance.y);
-        ExtendWall(roots, "WalltopBottom", Vector2.up * clearance.y);
+        ExtendWall(roots, "Walltop", Vector2.down * (clearance.y - offsetChangeY));
+        ExtendWall(roots, "WalltopBottom", Vector2.up * (clearance.y + offsetChangeY));
         ExtendWall(roots, "WalltopLeft", Vector2.right * clearance.x);
         ExtendWall(roots, "WalltopRight", Vector2.left * clearance.x);
         var terminal = (Transform)data.FindProperty("terminal").objectReferenceValue;

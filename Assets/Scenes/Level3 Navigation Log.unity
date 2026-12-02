@@ -5654,11 +5654,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1605525323162839593, guid: 1f05af12031673e46b35a56da25cc27d, type: 3}
       propertyPath: m_Size.y
-      value: 1.75
+      value: 3.1
       objectReference: {fileID: 0}
     - target: {fileID: 1605525323162839593, guid: 1f05af12031673e46b35a56da25cc27d, type: 3}
       propertyPath: m_Offset.y
-      value: -0.375
+      value: -1.05
       objectReference: {fileID: 0}
     - target: {fileID: 2381818025911199488, guid: 1f05af12031673e46b35a56da25cc27d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5786,6 +5786,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Size.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Size.y
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.225
+      objectReference: {fileID: 0}
     - target: {fileID: 158606289474117234, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
@@ -5825,14 +5837,6 @@ PrefabInstance:
     - target: {fileID: 158606289474117234, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
-      propertyPath: m_Size.x
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
-      propertyPath: m_Size.y
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7106632527562875598, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_Interpolate
