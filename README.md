@@ -104,4 +104,9 @@ Astryx is currently under active development as a group game development project
 
 Features, gameplay mechanics, artwork, and documentation may change throughout development.
 
+## Development To-Do
+
+- [ ] Make save/load work across all gameplay scenes and from the main menu. Loading should open the saved level and restore its progress.
+- [ ] Make Restart Level reload the entire active gameplay scene so the room and its puzzle both start fresh. Use the same restart behavior across levels.
+
 ### ASTRYX 🚀 -  ✨ Will you outsmart the entity... or will fate decide your ending?

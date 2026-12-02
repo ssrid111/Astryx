@@ -6,7 +6,7 @@ sealed class FateRoulettePlaytest : EditorWindow
 {
     static readonly string[] Outcomes =
     {
-        FateEffectController.CanisterReward, "EXTRA TIME", "HINT", "NEW TOOL",
+        FateEffectController.CanisterReward, FateEffectController.OxygenRefill, "HINT", "NEW TOOL",
         "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", FateEffectController.GhostEncounter
     };
 

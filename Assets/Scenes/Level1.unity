@@ -367,7 +367,6 @@ GameObject:
   m_Component:
   - component: {fileID: 428123874}
   - component: {fileID: 428123867}
-  - component: {fileID: 428123870}
   - component: {fileID: 428123869}
   - component: {fileID: 428123868}
   - component: {fileID: 428123872}
@@ -396,7 +395,6 @@ MonoBehaviour:
   inventory: {fileID: 428123869}
   repairPanel: {fileID: 1322806454}
   exitDoor: {fileID: 1572912787}
-  timer: {fileID: 428123870}
   fate: {fileID: 428123868}
   roomSave: {fileID: 2091107997}
   fateSave: {fileID: 428123876}
@@ -410,7 +408,6 @@ MonoBehaviour:
   hudInput: {fileID: 7100000579}
   oxygenMeter: {fileID: 7100000901}
   oxygenLabel: {fileID: 7100000023}
-  timerLabel: {fileID: 7100000047}
   modifier: {fileID: 7100000051}
   objective: {fileID: 7100000067}
   saveStatus: {fileID: 7100000379}
@@ -442,7 +439,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba91c5e087b545e68e7b57201c074757, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FateEffectController
-  puzzleTimer: {fileID: 428123870}
+  puzzleTimer: {fileID: 0}
   inventory: {fileID: 428123869}
   ghost: {fileID: 2034593885}
   bonusCanister: {fileID: 7100000576}
@@ -470,22 +467,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InventorySystem
   startingSlotCount: 4
   slots: []
---- !u!114 &428123870
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 428123866}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bf10c453908d74504919277babe70e69, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PuzzleTimer
-  startingTime: 120
-  OnTimeExpired:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &428123871
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -516,7 +497,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomProgressController
   fate: {fileID: 428123868}
-  puzzleTimer: {fileID: 428123870}
+  puzzleTimer: {fileID: 0}
   alien: {fileID: 2034593885}
   repairPanel: {fileID: 1322806454}
   powerRestoredOxygenBonus: 15
@@ -548,7 +529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FateSaveSystem
   fate: {fileID: 428123868}
-  puzzleTimer: {fileID: 428123870}
+  puzzleTimer: {fileID: 0}
   inventory: {fileID: 428123869}
   room: {fileID: 428123872}
   canisters:
@@ -588,6 +569,7 @@ GameObject:
   - component: {fileID: 961739752}
   - component: {fileID: 961739751}
   - component: {fileID: 961739750}
+  - component: {fileID: 961739754}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -595,6 +577,43 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &961739754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961739749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e19280f26bf43239141b41705790339, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCameraFollow
+  target: {fileID: 961739755}
+  spaceBackground: {fileID: 961739756}
+  topHud: {fileID: 961739757}
+  inventoryBar: {fileID: 961739758}
+  playerClearance: 1.4
+--- !u!4 &961739756 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5642844456219436926, guid: 0d0567480a3f6aa419af034fd6ee7e3f, type: 3}
+  m_PrefabInstance: {fileID: 3143369527372854377}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &961739757 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7100000037, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+  m_PrefabInstance: {fileID: 7100000580}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &961739758 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7100000078, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+  m_PrefabInstance: {fileID: 7100000580}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &961739755 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 158606289474117234, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+  m_PrefabInstance: {fileID: 6177962116815432812}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &961739750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1457,6 +1476,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 7106632527562875598, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Interpolate
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 158606289474117234, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
@@ -2468,17 +2491,6 @@ GameObject:
 --- !u!114 &7100000023 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7100000023, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-  m_PrefabInstance: {fileID: 7100000580}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &7100000047 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7100000047, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
   m_PrefabInstance: {fileID: 7100000580}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}

@@ -143,7 +143,6 @@ RectTransform:
   - {fileID: 7100000037}
   - {fileID: 7100000053}
   - {fileID: 7100000078}
-  - {fileID: 7100000144}
   - {fileID: 7100000155}
   - {fileID: 7100000163}
   m_Father: {fileID: 7100000002}
@@ -757,7 +756,7 @@ GameObject:
   - component: {fileID: 7100000038}
   - component: {fileID: 7100000039}
   m_Layer: 5
-  m_Name: Timer and Fate
+  m_Name: Fate Status
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -778,12 +777,13 @@ RectTransform:
   - {fileID: 7100000041}
   - {fileID: 7100000045}
   - {fileID: 7100000049}
+  - {fileID: 7100000144}
   m_Father: {fileID: 7100000011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -73}
-  m_SizeDelta: {x: 348, y: 98}
+  m_AnchoredPosition: {x: 0, y: -98}
+  m_SizeDelta: {x: 348, y: 148}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7100000038
 CanvasRenderer:
@@ -855,10 +855,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7100000037}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 342, y: 92}
+  m_SizeDelta: {x: -6, y: -6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7100000042
 CanvasRenderer:
@@ -910,7 +910,7 @@ GameObject:
   - component: {fileID: 7100000046}
   - component: {fileID: 7100000047}
   m_Layer: 5
-  m_Name: Puzzle Time
+  m_Name: Fate Status Heading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -932,7 +932,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 19}
+  m_AnchoredPosition: {x: 0, y: 48}
   m_SizeDelta: {x: 322, y: 38}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7100000046
@@ -963,7 +963,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: PUZZLE  120s
+  m_text: FATE STATUS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1069,7 +1069,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -20}
+  m_AnchoredPosition: {x: 0, y: 12}
   m_SizeDelta: {x: 322, y: 34}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7100000050
@@ -3340,12 +3340,12 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7100000146}
-  m_Father: {fileID: 7100000011}
+  m_Father: {fileID: 7100000037}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -151, y: 53}
-  m_SizeDelta: {x: 242, y: 53}
+  m_AnchoredPosition: {x: 0, y: 31}
+  m_SizeDelta: {x: -40, y: 39}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &7100000145
 GameObject:
@@ -3381,10 +3381,10 @@ RectTransform:
   - {fileID: 7100000150}
   m_Father: {fileID: 7100000144}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 242, y: 53}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7100000147
 CanvasRenderer:
@@ -3500,10 +3500,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7100000146}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 230, y: 49}
+  m_SizeDelta: {x: -12, y: -4}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7100000151
 CanvasRenderer:

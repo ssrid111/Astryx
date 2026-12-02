@@ -63,9 +63,8 @@ public class FateEffectController : MonoBehaviour
             if (isPaused) puzzleTimer.Pause();
             else          puzzleTimer.Resume();
         }
-        Debug.Log(isPaused
-            ? "[FATE] Menu open -> puzzle timer & oxygen frozen."
-            : "[FATE] Resumed -> puzzle timer & oxygen running.");
+        string resources = puzzleTimer != null ? "puzzle timer & oxygen" : "oxygen";
+        Debug.Log(isPaused ? $"[FATE] Menu open -> {resources} frozen." : $"[FATE] Resumed -> {resources} running.");
     }
 
     private void Update()
@@ -240,7 +239,7 @@ public class FateEffectController : MonoBehaviour
     [ContextMenu("Test Apply Random Outcome")]
     private void TestApplyRandom()
     {
-        string[] all = { CanisterReward, "EXTRA TIME", "HINT", "NEW TOOL",
+        string[] all = { CanisterReward, OxygenRefill, "HINT", "NEW TOOL",
                          "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", GhostEncounter };
         ApplyOutcome(all[Random.Range(0, all.Length)]);
     }

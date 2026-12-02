@@ -88,21 +88,18 @@ public static class SwethaLevel2Builder
         puzzle.gameObject.AddComponent<UImage>().color = new Color(.12f,.10f,.22f,.76f);
         Set("puzzleContent", puzzle.gameObject);
 
-        var pairs = Panel("Pair Progress", stage, new Vector2(0, 360), new Vector2(350, 105));
-        pairs.anchorMin=pairs.anchorMax=new Vector2(.5f,1);pairs.anchoredPosition=new Vector2(0,-90);
-        Set("pairsLabel", Text("Pairs", pairs, "PAIRS  0 / 6", new Vector2(0, 21), new Vector2(300, 35), 26, true));
-        Text("Pair explanation", pairs, "6 patterns • 12 cards", new Vector2(0, -13), new Vector2(300, 27), 18);
-        var track = Rect("Progress track", pairs); Place(track, new Vector2(0, -36), new Vector2(290, 8)); track.gameObject.AddComponent<UImage>().color = new Color32(216, 210, 229, 255);
+        var board = Panel("Pattern Terminal", puzzle, new Vector2(0, -4), new Vector2(1130, 575));
+        var pairs = Panel("Pair Progress", board, new Vector2(0, 245), new Vector2(350, 60));
+        Set("pairsLabel", Text("Pairs", pairs, "PAIRS  0 / 6", new Vector2(0, 9), new Vector2(300, 35), 26, true));
+        var track = Rect("Progress track", pairs); Place(track, new Vector2(0, -16), new Vector2(290, 8)); track.gameObject.AddComponent<UImage>().color = new Color32(216, 210, 229, 255);
         var fill = Rect("Progress fill", track); Stretch(fill);var fillImage=fill.gameObject.AddComponent<UImage>();fillImage.color=new Color32(65,177,143,255);fillImage.type=UImage.Type.Simple;
         Set("progress", fillImage);
         var mission = Panel("Level 2 Mission", stage, new Vector2(510, 360), new Vector2(465, 105));
-        mission.anchorMin=mission.anchorMax=new Vector2(.5f,1);mission.anchoredPosition=new Vector2(510,-90);
+        mission.anchorMin=mission.anchorMax=new Vector2(1,1);mission.anchoredPosition=new Vector2(-260,-77);
         Text("Mission", mission, "LEVEL 02 / PATTERN TERMINAL", new Vector2(-25, 18), new Vector2(370, 32), 20, true);
         Text("Objective", mission, "Match all six pairs.", new Vector2(-50, -19), new Vector2(320, 30), 20);
         Set("pauseButton", Button("Pause", mission, "II", new Vector2(175, -12), new Vector2(60, 47), Purple));
 
-        var board = Panel("Pattern Terminal", puzzle, new Vector2(0, -4), new Vector2(1130, 575));
-        Text("Board heading", board, "FIND THE MATCHING SIGNALS", new Vector2(0, 250), new Vector2(500, 40), 23, true);
         Set("movesLabel", Text("Moves", board, "MOVES  0", new Vector2(-410, 250), new Vector2(220, 34), 26, true));
         Set("timeLabel", Text("Time", board, "00:00", new Vector2(410, 250), new Vector2(190, 34), 26, true));
         var buttons = new UButton[12]; var images = new UImage[12]; var labels = new TMP_Text[12];

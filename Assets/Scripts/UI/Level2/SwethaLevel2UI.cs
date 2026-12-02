@@ -17,7 +17,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     [SerializeField] GameObject roulette;
     [SerializeField] Button openRouletteButton, closeRouletteButton, spinButton;
     [SerializeField] RectTransform wheel;
-    [SerializeField] TMP_Text resultType, resultTitle, resultDetail;
+    [SerializeField] TMP_Text resultType, resultTitle, resultDetail, fateStatus;
     [SerializeField] Image visionDimmer;
     [SerializeField] TMP_Text pairsLabel, movesLabel, timeLabel, statusLabel, summaryLabel;
     [SerializeField] Image progress;
@@ -57,6 +57,8 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     int shownSeconds = -1;
     public MemoryMatchGame Game => game;
     bool UsesSharedInventory => sharedInventoryBar != null;
+    bool NearTerminal => playerMovement != null && terminal != null &&
+        ((Vector2)(playerMovement.transform.position - terminal.position)).sqrMagnitude <= 2.25f;
 
     void Awake()
     {
@@ -115,9 +117,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         {
             if (currentPopup == inventoryMenu) CloseInventory(); else OpenInventory();
         }
-        bool nearTerminal = playerMovement != null && terminal != null &&
-            ((Vector2)(playerMovement.transform.position - terminal.position)).sqrMagnitude <= 2.25f;
-        if (CanExplore && nearTerminal && keyboard?.eKey.wasPressedThisFrame == true &&
+        if (CanExplore && NearTerminal && keyboard?.eKey.wasPressedThisFrame == true &&
             (!UsesSharedInventory || !oxygen.EquipmentFailed)) OpenPuzzle();
         if (UsesSharedInventory)
         {
@@ -125,7 +125,6 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             if (CanExplore) sharedInventoryBar.HandleSlotHotkeys(keyboard);
             RefreshOxygen();
         }
-        UpdateRoomPrompts(nearTerminal);
         if (game.Tick(Time.deltaTime)) { statusLabel.text = "Try another pair. Remember what you saw."; Refresh(); FocusAvailable(); }
         int seconds = Mathf.FloorToInt(game.Elapsed);
         if (seconds != shownSeconds) { shownSeconds = seconds; timeLabel.text = FormatTime(seconds); }
@@ -143,13 +142,13 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         Show(inventoryMenu); inventoryGrid.Refresh(); Refresh();
     }
     public void CloseInventory() { Show(null); Refresh(); if (puzzleOpen) FocusAvailable(); else openRouletteButton?.Select(); }
-    void UpdateRoomPrompts(bool nearTerminal)
+    void LateUpdate()
     {
         if (pickupNotice != null && Time.unscaledTime >= noticeUntil)
             pickupNotice.gameObject.SetActive(false);
 
         if (terminalPrompt == null) return;
-        bool showPrompt = CanExplore && nearTerminal && roomCamera != null;
+        bool showPrompt = CanExplore && NearTerminal && roomCamera != null;
         terminalPrompt.gameObject.SetActive(showPrompt);
         if (!showPrompt) return;
         terminalPrompt.text = UsesSharedInventory && oxygen.EquipmentFailed
@@ -240,7 +239,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         if (roulette != null)
         {
             roulette.SetActive(rouletteOpen);
-            openRouletteButton.gameObject.SetActive(started && !puzzleOpen && (popup == null || rouletteOpen));
+            openRouletteButton.interactable = CanExplore;
         }
         brief.SetActive(popup == brief); pause.SetActive(popup == pause);
         complete.SetActive(popup == complete); restartConfirm.SetActive(popup == restartConfirm);
@@ -269,6 +268,10 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     void RefreshOxygen()
     {
         oxygenMeter.Show(oxygen.Oxygen);
+        if (fateStatus != null)
+            fateStatus.text = oxygen.EquipmentFailed ? "Equipment failure"
+                : oxygen.VisibilityMultiplier < 1f ? "Reduced visibility"
+                : string.IsNullOrEmpty(oxygen.ActiveOutcome) ? "No active fate modifier" : oxygen.ActiveOutcome;
         if (visionDimmer != null)
             visionDimmer.color = new Color(0, 0, 0, currentPopup == null ? 1f - oxygen.VisibilityMultiplier : 0f);
         if (sharedInventoryBar.gameObject.activeInHierarchy) sharedInventoryBar.Refresh();

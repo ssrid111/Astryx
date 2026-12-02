@@ -12,7 +12,6 @@ public sealed class AstryxUI : MonoBehaviour
     [SerializeField] InventorySystem inventory;
     [SerializeField] RepairPanel repairPanel;
     [SerializeField] ExitDoor exitDoor;
-    [SerializeField] PuzzleTimer timer;
     [SerializeField] FateEffectController fate;
     [SerializeField] SaveManager roomSave;
     [SerializeField] FateSaveSystem fateSave;
@@ -23,7 +22,7 @@ public sealed class AstryxUI : MonoBehaviour
     [SerializeField] OxygenMeter oxygenMeter;
     // The Level 2 editor builder reads this reference to reuse its font.
     [SerializeField, HideInInspector] TMP_Text oxygenLabel;
-    [SerializeField] TMP_Text timerLabel, modifier, objective;
+    [SerializeField] TMP_Text modifier, objective;
     [SerializeField] TMP_Text saveStatus, failureTitle, failureDetail;
     [SerializeField] TMP_Text resultType, resultTitle, resultDetail, threatTitle, threatMessage, threatArrow;
     [SerializeField] Image dimmer;
@@ -42,12 +41,13 @@ public sealed class AstryxUI : MonoBehaviour
     bool showThreatDirection;
 
     static readonly string[] Outcomes = {
-        FateEffectController.CanisterReward, "EXTRA TIME", "HINT", "NEW TOOL",
+        FateEffectController.CanisterReward, FateEffectController.OxygenRefill, "HINT", "NEW TOOL",
         "RESOURCE LOSS", "EQUIPMENT FAILURE", "REDUCED VISION", FateEffectController.GhostEncounter
     };
 
     static readonly string[] Details = {
-        "A bonus oxygen canister has appeared in the room. Pick it up with E.", "Add 30 seconds to the puzzle timer.",
+        "A bonus oxygen canister has appeared in the room. Pick it up with E.",
+        $"Immediately restores {FateEffectController.OxygenRefillAmount:0} oxygen points, up to 100%.",
         "", "Gain an additional inventory slot.",
         "Lock one inventory slot.", "Equipment failure lasts 5 seconds.",
         "Visibility drops for 5 seconds.", "A ghost will enter the room when you return. Keep your distance to avoid extra oxygen drain."
@@ -83,8 +83,6 @@ public sealed class AstryxUI : MonoBehaviour
     {
         float oxygen = fate.Oxygen;
         oxygenMeter.Show(oxygen);
-        timerLabel.text = $"PUZZLE  {Mathf.CeilToInt(timer.TimeRemaining)}s" +
-            (timer.IsRunning ? "" : "  •  PAUSED");
         modifier.text = fate.EquipmentFailed ? "Equipment failure"
             : fate.VisibilityMultiplier < 1 ? "Reduced visibility"
             : fate.Immunity ? "Immunity ready"
@@ -110,9 +108,9 @@ public sealed class AstryxUI : MonoBehaviour
             if (currentMenu == complete) Show(null);
         }
 
-        if (!done && (oxygen <= 0 || (!repairPanel.IsRepaired && timer.TimeRemaining <= 0)))
+        if (!done && oxygen <= 0)
         {
-            failureTitle.text = oxygen <= 0 ? "Out of oxygen" : "Puzzle time expired";
+            failureTitle.text = "Out of oxygen";
             failureDetail.text = "Open the mission menu to load a saved game.";
             if (currentMenu == null || currentMenu == roulette) Show(failure);
         }
@@ -124,7 +122,12 @@ public sealed class AstryxUI : MonoBehaviour
         if (!fate.SpinUsed) return;
         resultType.text = "SPIN USED";
         int result = System.Array.IndexOf(Outcomes, fate.ActiveOutcome);
-        if (result < 0) return;
+        if (result < 0)
+        {
+            resultTitle.text = string.IsNullOrEmpty(fate.ActiveOutcome) ? "Spin used" : fate.ActiveOutcome;
+            resultDetail.text = "";
+            return;
+        }
         wheel.localRotation = Quaternion.Euler(0, 0, result * 45f);
         resultType.text = result < 4 ? "HELPFUL  /  SPIN USED" : "HARMFUL  /  SPIN USED";
         resultTitle.text = Outcomes[result];
