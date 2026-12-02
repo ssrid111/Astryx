@@ -331,7 +331,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 66e03697da394b38807791553e463ba8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -339,7 +339,7 @@ SpriteRenderer:
   m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!4 &229982123
@@ -438,6 +438,7 @@ MonoBehaviour:
   roomHint: The broken console is on the upper-right wall, to the right of the exit
     door. Look for the highlighted panel.
   inventoryBar: {fileID: 7100000900}
+  reserveRepairCableSlot: 0
 --- !u!114 &428123868
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -476,7 +477,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09fb840bc0f064753a87b7a24ff54be7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySystem
-  startingSlotCount: 4
+  startingSlotCount: 2
   slots: []
 --- !u!114 &428123871
 MonoBehaviour:
@@ -1304,7 +1305,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 66e03697da394b38807791553e463ba8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1312,7 +1313,7 @@ SpriteRenderer:
   m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!4 &7100000578
@@ -2324,6 +2325,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 245160660475586466, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: sharedInventory
+      value:
+      objectReference: {fileID: 428123869}
     - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_Size.x
       value: 0.8

@@ -30,6 +30,7 @@ public class LaserRoutingPuzzle : MonoBehaviour
     [SerializeField] private FateEffectController fate;
     [SerializeField] private PlayerInventory      player;
     [SerializeField] private BlobAlienController  alien;
+    [SerializeField] private AstryxUI             roomUI;
     [SerializeField] private ExitDoor             exitDoor;
     [SerializeField] private TMP_Text             objective;
     [SerializeField] private Button               restartButton;
@@ -106,12 +107,23 @@ public class LaserRoutingPuzzle : MonoBehaviour
     private bool  launched;
     private float playTime;
     private bool  blobSummoned;
+    private bool  blobWarningShown;
     private bool  blobGone;            // vented out of the airlock
 
     public int   Phase    => phase;
     public float Charge   => charge;
     public bool  PodReady => podReady;
     public bool  MirrorsActive => !podReady && fate != null && !fate.IsPaused && fate.Oxygen > 0f;
+
+    private void OnEnable()
+    {
+        if (alien != null) alien.Appeared += ShowBlobWarning;
+    }
+
+    private void OnDisable()
+    {
+        if (alien != null) alien.Appeared -= ShowBlobWarning;
+    }
 
     private void Awake()
     {
@@ -323,8 +335,14 @@ public class LaserRoutingPuzzle : MonoBehaviour
         if (blobSummoned || blobGone || alien == null || playTime < summonBlobAfter) return;
         blobSummoned = true;
         if (!alien.gameObject.activeSelf) alien.Summon();
-        ShowBanner("THE BLOB IS HERE!\n<size=55%>Lure it into the airlock and hit VENT</size>", 3f);
         Debug.Log("[LASER] The blob came out to hunt during the meltdown.");
+    }
+
+    private void ShowBlobWarning()
+    {
+        blobSummoned = true;
+        if (blobWarningShown || roomUI == null) return;
+        blobWarningShown = roomUI.TryOpenAcknowledgment();
     }
 
     // AirlockTrap -> the blob was vented into space; it never comes back.

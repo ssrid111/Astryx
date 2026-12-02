@@ -953,7 +953,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09fb840bc0f064753a87b7a24ff54be7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventorySystem
-  startingSlotCount: 5
+  startingSlotCount: 2
   slots: []
 --- !u!4 &428123874
 Transform:

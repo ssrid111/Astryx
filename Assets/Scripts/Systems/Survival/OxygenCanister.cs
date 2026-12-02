@@ -30,7 +30,7 @@ public class OxygenCanister : MonoBehaviour
 
     private void Update()
     {
-        if (player == null || !Application.isFocused) return;
+        if (player == null || !Application.isFocused || Time.timeScale <= 0f) return;
 
         Vector2 offset = (Vector2)player.transform.position - (Vector2)transform.position;
         if (offset.sqrMagnitude > interactionDistance * interactionDistance) return;

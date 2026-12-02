@@ -90,7 +90,8 @@ public sealed class InventoryBar : MonoBehaviour
             var item = inventory.Slots[index];
             bool isCanister = !item.IsEmpty && oxygen.IsOxygenCanister(item.itemName);
             string label = item.isLocked ? "Locked" : item.IsEmpty ? "Empty" : isCanister ? "O2 canister" : item.itemName;
-            DrawSlot(i, label, isCanister ? canisterIcon : item.itemName == componentName ? componentIcon : null, item.isLocked);
+            DrawSlot(i, label, isCanister ? canisterIcon : item.itemName == PlayerInventory.RepairCableItem
+                ? cableIcon : item.itemName == componentName ? componentIcon : null, item.isLocked);
         }
     }
 
@@ -136,6 +137,8 @@ public sealed class InventoryBar : MonoBehaviour
             }
             else if (item.isLocked)
                 itemDescription.text = "This slot is locked.";
+            else if (item.itemName == PlayerInventory.RepairCableItem)
+                itemDescription.text = "Restores power to the ship. Approach the damaged panel and press E to install it.";
             else if (!item.IsEmpty)
                 itemDescription.text = item.itemName==componentName?componentDescription:"This item is stored in your inventory.";
         }
