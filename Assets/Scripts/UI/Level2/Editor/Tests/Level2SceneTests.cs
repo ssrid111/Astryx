@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,18 +8,32 @@ using UnityEngine.UI;
 public sealed class Level2SceneTests
 {
     [Test]
-    public void SavedLevelTwoUsesGridInventoryAndKeepsInheritedUiDisabled()
+    public void SavedLevelTwoUsesSharedInventoryMenusAndOxygen()
     {
         var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/Swetha Scene Level 2.unity");
         try
         {
             var roots = scene.GetRootGameObjects();
-            var grid = roots.SelectMany(r => r.GetComponentsInChildren<Level2InventoryGrid>(true)).Single();
-            var layout = grid.GetComponentsInChildren<GridLayoutGroup>(true).Single();
-            Assert.AreEqual(GridLayoutGroup.Constraint.FixedColumnCount, layout.constraint);
-            Assert.AreEqual(3, layout.constraintCount);
-            Assert.IsNotNull(layout.GetComponentInParent<ScrollRect>());
-            Assert.AreEqual(6, roots.SelectMany(r => r.GetComponentsInChildren<InventorySlotView>(true)).Count(v => v.name.StartsWith("Quick Slot")));
+            var bar = roots.SelectMany(r => r.GetComponentsInChildren<InventoryBar>(true)).Single();
+            var prefabPath = "Assets/Prefabs/AstryxGameplayUI.prefab";
+            Assert.AreEqual(prefabPath, PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(bar));
+            Assert.AreEqual(5, bar.GetComponentsInChildren<Button>(true).Count(button => button.gameObject.activeSelf));
+            Assert.IsFalse(roots.Any(r => r.GetComponentsInChildren<Level2InventoryGrid>(true).Length > 0));
+            var controller = roots.SelectMany(r => r.GetComponentsInChildren<SwethaLevel2UI>(true)).Single();
+            var fields = new SerializedObject(controller);
+            foreach (string field in new[] { "brief", "pause", "oxygenMeter" })
+            {
+                var reference = fields.FindProperty(field).objectReferenceValue;
+                Assert.IsNotNull(reference, field);
+                Assert.AreEqual(prefabPath, PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(reference), field);
+            }
+            Assert.AreSame(roots.SelectMany(r => r.GetComponentsInChildren<OxygenMeter>(true)).Single(),
+                fields.FindProperty("oxygenMeter").objectReferenceValue);
+            var inventory = (InventorySystem)fields.FindProperty("inventory").objectReferenceValue;
+            Assert.AreEqual(5, new SerializedObject(inventory).FindProperty("startingSlotCount").intValue);
+            var oxygen = (FateEffectController)fields.FindProperty("oxygen").objectReferenceValue;
+            Assert.IsTrue(oxygen.enabled);
+            Assert.IsNull(new SerializedObject(oxygen).FindProperty("puzzleTimer").objectReferenceValue);
             Assert.IsTrue(roots.SelectMany(r => r.GetComponentsInChildren<AstryxUI>(true)).All(ui => !ui.enabled));
             Assert.AreEqual(12, roots.SelectMany(r => r.GetComponentsInChildren<Button>(true)).Count(b => b.name.StartsWith("Card ")));
         }

@@ -4,11 +4,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Scene transitions and menu links only. Original AlyssaScene assets and backend scripts stay unchanged.
+// Scene transitions and menu links only. Original Level1 assets and backend scripts stay unchanged.
 public sealed class AstryxSceneFlow : MonoBehaviour
 {
     public const string MenuScene = "Astryx Main Menu";
-    public const string LevelOne = "AlyssaScene";
+    public const string LevelOne = "Level1";
     public const string LevelTwo = "Swetha Scene Level 2";
     static AstryxSceneFlow instance;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

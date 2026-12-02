@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>Native Canvas presentation built from the cloned AlyssaScene UI template.</summary>
+/// <summary>Level 2 presentation and controls for the pattern terminal.</summary>
 public sealed class SwethaLevel2UI : MonoBehaviour
 {
     [SerializeField] GameObject brief, pause, complete, restartConfirm;
@@ -16,6 +16,13 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     [SerializeField] Button openPuzzleButton, closePuzzleButton, completeRoomButton;
     [SerializeField] TMP_Text pairsLabel, movesLabel, timeLabel, statusLabel, summaryLabel;
     [SerializeField] Image progress;
+    [SerializeField] InventoryBar sharedInventoryBar;
+    [SerializeField] InventorySystem inventory;
+    [SerializeField] FateEffectController oxygen;
+    [SerializeField] CanvasGroup sharedHudInput;
+    [SerializeField] OxygenMeter oxygenMeter;
+    [SerializeField] GameObject failure;
+    [SerializeField] Button failureHomeButton;
     [SerializeField] Button startButton, pauseButton, resumeButton, restartButton, homeButton;
     [SerializeField] Button replayButton, completeHomeButton, confirmRestartButton, cancelRestartButton;
     [SerializeField] Button[] cards;
@@ -33,6 +40,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     public bool PuzzleOpen => puzzleOpen;
     int shownSeconds = -1;
     public MemoryMatchGame Game => game;
+    bool UsesSharedInventory => sharedInventoryBar != null;
 
     void Awake()
     {
@@ -43,8 +51,22 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         Bind(replayButton, Restart); Bind(completeHomeButton, ReturnToMenu);
         Bind(confirmRestartButton, Restart); Bind(cancelRestartButton, OpenPause);
         Bind(openPuzzleButton, OpenPuzzle); Bind(closePuzzleButton, ClosePuzzle); Bind(completeRoomButton, ClosePuzzle);
+        if (UsesSharedInventory) Bind(failureHomeButton, ReturnToMenu);
         for (int i = 0; i < cards.Length; i++) { int index = i; Bind(cards[i], () => ChooseCard(index)); }
         Show(brief); Refresh();
+    }
+
+    void Start()
+    {
+        if (!UsesSharedInventory) return;
+        sharedInventoryBar.Bind(inventory, oxygen, null, () => CanExplore, ShowInventoryPopup, RefreshOxygen);
+        RefreshOxygen();
+    }
+
+    void ShowInventoryPopup(GameObject popup)
+    {
+        Show(popup);
+        if (popup == null) openPuzzleButton.Select();
     }
     static void Bind(Button button, UnityEngine.Events.UnityAction action)
     {
@@ -56,23 +78,34 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         var keyboard = Application.isFocused ? Keyboard.current : null;
         if (started && keyboard?.escapeKey.wasPressedThisFrame == true)
         {
-            if (currentPopup == inventoryMenu) CloseInventory();
+            if (UsesSharedInventory && currentPopup == failure) return;
+            if (UsesSharedInventory && currentPopup == sharedInventoryBar.Popup) ShowInventoryPopup(null);
+            else if (currentPopup != null && currentPopup == inventoryMenu) CloseInventory();
             else if (currentPopup == restartConfirm) OpenPause();
             else if (currentPopup == pause) Resume();
             else if (currentPopup == complete) ClosePuzzle();
             else if (puzzleOpen) ClosePuzzle();
             else OpenPause();
         }
-        if (started && keyboard?.iKey.wasPressedThisFrame == true && (currentPopup == null || currentPopup == inventoryMenu))
+        if (!UsesSharedInventory && started && keyboard?.iKey.wasPressedThisFrame == true &&
+            (currentPopup == null || currentPopup == inventoryMenu))
         {
             if (currentPopup == inventoryMenu) CloseInventory(); else OpenInventory();
         }
         bool nearTerminal = playerMovement != null && terminal != null &&
             ((Vector2)(playerMovement.transform.position - terminal.position)).sqrMagnitude <= 2.25f;
         if (CanExplore && nearTerminal && keyboard?.eKey.wasPressedThisFrame == true) OpenPuzzle();
+        if (UsesSharedInventory)
+        {
+            if (started && !game.Complete && oxygen.Oxygen <= 0 && currentPopup != failure) Show(failure);
+            if (CanExplore) sharedInventoryBar.HandleSlotHotkeys(keyboard);
+            RefreshOxygen();
+        }
         if (roomNoticeLabel != null && Time.unscaledTime >= noticeUntil)
             roomNoticeLabel.text = game.Complete ? "Terminal restored. Explore the room or return to the main menu."
-                : nearTerminal ? "E / Open the pattern terminal" : "WASD / Move    E / Pick up nearby items    I / Inventory";
+                : nearTerminal ? "E / Open the pattern terminal"
+                : UsesSharedInventory ? "WASD / Move    E / Pick up nearby items    1–5 / Inspect item"
+                : "WASD / Move    E / Pick up nearby items    I / Inventory";
         if (game.Tick(Time.deltaTime)) { statusLabel.text = "Try another pair. Remember what you saw."; Refresh(); FocusAvailable(); }
         int seconds = Mathf.FloorToInt(game.Elapsed);
         if (seconds != shownSeconds) { shownSeconds = seconds; timeLabel.text = FormatTime(seconds); }
@@ -86,7 +119,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     public void ClosePuzzle() { puzzleOpen = false; Show(null); Refresh(); openPuzzleButton.Select(); }
     public void OpenInventory()
     {
-        if (!started) return;
+        if (!started || UsesSharedInventory) return;
         Show(inventoryMenu); inventoryGrid.Refresh(); Refresh();
     }
     public void CloseInventory() { Show(null); Refresh(); if (puzzleOpen) FocusAvailable(); else openPuzzleButton.Select(); }
@@ -127,7 +160,17 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         currentPopup = popup;
         brief.SetActive(popup == brief); pause.SetActive(popup == pause);
         complete.SetActive(popup == complete); restartConfirm.SetActive(popup == restartConfirm);
-        inventoryMenu.SetActive(popup == inventoryMenu);
+        if (UsesSharedInventory)
+        {
+            sharedInventoryBar.Popup.SetActive(popup == sharedInventoryBar.Popup);
+            sharedInventoryBar.gameObject.SetActive(started && !puzzleOpen &&
+                (popup == null || popup == sharedInventoryBar.Popup));
+            sharedHudInput.interactable = popup == null;
+            sharedHudInput.blocksRaycasts = popup == null;
+            failure.SetActive(popup == failure);
+            oxygen.SetPaused(!started || popup != null || game.Complete);
+        }
+        else inventoryMenu.SetActive(popup == inventoryMenu);
         puzzleContent.SetActive(puzzleOpen);
         roomHud.SetActive(started && !puzzleOpen && popup == null);
         game.SetPaused(popup != null || !puzzleOpen || game.Complete);
@@ -137,6 +180,12 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             var button = popup.GetComponentInChildren<Button>();
             if (button != null) button.Select();
         }
+    }
+
+    void RefreshOxygen()
+    {
+        oxygenMeter.Show(oxygen.Oxygen);
+        if (sharedInventoryBar.gameObject.activeInHierarchy) sharedInventoryBar.Refresh();
     }
     void Refresh()
     {

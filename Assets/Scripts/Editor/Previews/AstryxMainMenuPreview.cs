@@ -62,6 +62,6 @@ public sealed class AstryxMainMenuPreview : EditorWindow
         obj.SetActive(true);
         EditorSceneManager.SaveScene(scene, path);
         Selection.activeGameObject = obj;
-        Debug.Log("Separate main menu scene created. Add it before AlyssaScene and Swetha Scene Level 2 in your Build Profile when ready. Existing scenes and build settings were not changed.");
+        Debug.Log("Separate main menu scene created. Add it before Level1 and Swetha Scene Level 2 in your Build Profile when ready. Existing scenes and build settings were not changed.");
     }
 }

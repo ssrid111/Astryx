@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Room-side Fate effects and survival state for AlyssaScene.
+// Room-side Fate effects and survival state for Level1.
 public class FateEffectController : MonoBehaviour
 {
     public const string CanisterReward = "OXYGEN CANISTER";

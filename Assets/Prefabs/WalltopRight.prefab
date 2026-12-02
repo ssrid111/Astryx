@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1363170864425876616}
   - component: {fileID: 1283533675989152525}
   m_Layer: 0
-  m_Name: WalltopRigth
+  m_Name: WalltopRight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

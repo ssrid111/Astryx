@@ -9,7 +9,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Astryx Main Menu.unity
     guid: 79cf0faf6b147486092fd89f5c97cdb3
   - enabled: 1
-    path: Assets/Scenes/AlyssaScene.unity
+    path: Assets/Scenes/Level1.unity
     guid: d79425fea42970f4bb6943a4a84ccd49
   - enabled: 1
     path: Assets/Scenes/Swetha Scene Level 2.unity

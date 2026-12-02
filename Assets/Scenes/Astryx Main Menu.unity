@@ -241,7 +241,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22a3b739c1497452e9a513b13b203f68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AstryxMainMenu
-  gameplayScene: AlyssaScene
+  gameplayScene: Level1
   levelTwoScene: Swetha Scene Level 2
   useBuiltInSceneLoader: 1
   startMissionRequested:

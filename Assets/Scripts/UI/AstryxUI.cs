@@ -20,26 +20,21 @@ public sealed class AstryxUI : MonoBehaviour
     [Header("Canvas")]
     [SerializeField] GameObject hud, brief, roulette, pause, complete, failure, threat;
     [SerializeField] CanvasGroup hudInput;
-    [SerializeField] TMP_Text oxygenLabel, oxygenState, timerLabel, modifier, objective;
+    [SerializeField] OxygenMeter oxygenMeter;
+    // The Level 2 editor builder reads this reference to reuse its font.
+    [SerializeField, HideInInspector] TMP_Text oxygenLabel;
+    [SerializeField] TMP_Text timerLabel, modifier, objective;
     [SerializeField] TMP_Text saveStatus, failureTitle, failureDetail;
     [SerializeField] TMP_Text resultType, resultTitle, resultDetail, threatTitle, threatMessage, threatArrow;
-    [SerializeField] Image oxygenFill, dimmer;
+    [SerializeField] Image dimmer;
     [SerializeField] Button spinButton, loadButton;
     [SerializeField] RectTransform wheel;
     [SerializeField] EventSystem eventSystem;
     [SerializeField, TextArea] string roomHint;
 
-    [Header("Inventory bar")]
-    [SerializeField] TMP_Text[] quickSlots;
-    [SerializeField] RawImage[] quickSlotIcons;
-    [SerializeField] Texture2D cableIcon, canisterIcon;
-
-    [Header("Inventory slot popup")]
-    [SerializeField] GameObject itemPopup, itemClose, itemYes, itemNo;
-    [SerializeField] TMP_Text itemTitle, itemDescription;
+    [SerializeField] InventoryBar inventoryBar;
 
     GameObject currentMenu;
-    int pendingCanisterSlot = -1;
     bool completedShown;
     float nextRefresh;
     BlobThreatUI.ThreatState threatState;
@@ -58,16 +53,9 @@ public sealed class AstryxUI : MonoBehaviour
         "Visibility drops for 5 seconds.", "A ghost will enter the room when you return. Keep your distance to avoid extra oxygen drain."
     };
 
-    static readonly Key[] SlotKeys = {
-        Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6
-    };
-
-    static readonly Key[] NumpadSlotKeys = {
-        Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6
-    };
-
     void Start()
     {
+        inventoryBar.Bind(inventory, fate, playerInventory, () => currentMenu == null, Show, Refresh);
         OpenBrief();
         Refresh();
     }
@@ -83,16 +71,7 @@ public sealed class AstryxUI : MonoBehaviour
                 else CloseMenu();
             }
             else if (currentMenu == null)
-            {
-                // Slot 1 holds the repair cable, which is used at the panel with E.
-                for (int i = 1; i < SlotKeys.Length; i++)
-                {
-                    if (!keyboard[SlotKeys[i]].wasPressedThisFrame && !keyboard[NumpadSlotKeys[i]].wasPressedThisFrame)
-                        continue;
-                    if (fate.TryUseOxygenCanister(i - 1)) Refresh();
-                    break;
-                }
-            }
+                inventoryBar.HandleSlotHotkeys(keyboard);
         }
 
         if (Time.unscaledTime < nextRefresh) return;
@@ -103,9 +82,7 @@ public sealed class AstryxUI : MonoBehaviour
     void Refresh()
     {
         float oxygen = fate.Oxygen;
-        oxygenLabel.text = $"OXYGEN  {Mathf.RoundToInt(oxygen)}%";
-        oxygenState.text = oxygen <= 25 ? "LOW OXYGEN" : "STABLE";
-        oxygenFill.rectTransform.anchorMax = new Vector2(oxygen / 100f, 1);
+        oxygenMeter.Show(oxygen);
         timerLabel.text = $"PUZZLE  {Mathf.CeilToInt(timer.TimeRemaining)}s" +
             (timer.IsRunning ? "" : "  •  PAUSED");
         modifier.text = fate.EquipmentFailed ? "Equipment failure"
@@ -120,7 +97,7 @@ public sealed class AstryxUI : MonoBehaviour
             ? "Reach the exit and press E." : playerInventory.HasRepairCable
             ? "Find the power panel and press E." : "Find the repair cable and press E.";
 
-        RefreshInventory();
+        inventoryBar.Refresh();
         RefreshRoulette();
         if (done && !completedShown)
         {
@@ -139,31 +116,6 @@ public sealed class AstryxUI : MonoBehaviour
             failureDetail.text = "Open the mission menu to load a saved game.";
             if (currentMenu == null || currentMenu == roulette) Show(failure);
         }
-    }
-
-    void RefreshInventory()
-    {
-        SetInventorySlot(0, playerInventory.HasRepairCable ? "Repair cable" : "Empty",
-            playerInventory.HasRepairCable ? cableIcon : null);
-        for (int i = 1; i < quickSlots.Length; i++)
-        {
-            bool available = i <= inventory.SlotCount;
-            quickSlots[i].transform.parent.gameObject.SetActive(available);
-            if (!available) continue;
-            var slot = inventory.Slots[i - 1];
-            bool isCanister = !slot.IsEmpty && fate.IsOxygenCanister(slot.itemName);
-            string label = slot.isLocked ? "Locked" : slot.IsEmpty ? "Empty" : isCanister ? "O2 canister" : slot.itemName;
-            SetInventorySlot(i, label, isCanister ? canisterIcon : null, slot.isLocked);
-        }
-    }
-
-    void SetInventorySlot(int index, string label, Texture2D texture, bool locked = false)
-    {
-        quickSlots[index].text = label;
-        var icon = quickSlotIcons[index];
-        icon.enabled = texture != null;
-        icon.texture = texture;
-        icon.color = new Color(1, 1, 1, locked ? 0.45f : 1f);
     }
 
     void RefreshRoulette()
@@ -189,58 +141,6 @@ public sealed class AstryxUI : MonoBehaviour
     public void CloseMenu() => Show(null);
     public void OpenBrief() => Show(brief);
 
-    public void InspectInventorySlot(int slotNumber)
-    {
-        if (currentMenu != null || slotNumber < 1 || slotNumber > quickSlots.Length) return;
-        int inventoryIndex = slotNumber - 2;
-        if (inventoryIndex >= inventory.SlotCount) return;
-
-        pendingCanisterSlot = -1;
-        itemTitle.text = $"Slot {slotNumber}";
-        itemDescription.text = "This slot is empty.";
-        if (slotNumber == 1 && playerInventory.HasRepairCable)
-        {
-            itemTitle.text = "Repair cable";
-            itemDescription.text = "Restores power to the ship. Approach the damaged panel and press E to install it.";
-        }
-        else if (slotNumber > 1)
-        {
-            var slot = inventory.Slots[inventoryIndex];
-            if (!slot.IsEmpty) itemTitle.text = slot.itemName;
-            bool isCanister = !slot.IsEmpty && fate.IsOxygenCanister(slot.itemName);
-            if (isCanister)
-            {
-                string effect = $"Restores {fate.OxygenCanisterRefill:0.##} oxygen points, up to 100%.";
-                itemDescription.text = slot.isLocked ? $"{effect} This slot is locked." : $"{effect} Use it now?";
-                if (!slot.isLocked) pendingCanisterSlot = inventoryIndex;
-            }
-            else if (slot.isLocked)
-                itemDescription.text = "This slot is locked.";
-            else if (!slot.IsEmpty)
-                itemDescription.text = "This item is stored in your inventory.";
-        }
-
-        bool canConfirm = pendingCanisterSlot >= 0;
-        itemClose.SetActive(!canConfirm);
-        itemYes.SetActive(canConfirm);
-        itemNo.SetActive(canConfirm);
-        Show(itemPopup);
-    }
-
-    public void ConfirmInventoryItem()
-    {
-        if (currentMenu != itemPopup || pendingCanisterSlot < 0) return;
-        if (!fate.TryUseOxygenCanister(pendingCanisterSlot))
-        {
-            itemDescription.text = fate.Oxygen >= 100f
-                ? "Your oxygen is already full. The canister is still in your inventory."
-                : "The canister in this slot is unavailable.";
-            return;
-        }
-        CloseMenu();
-        Refresh();
-    }
-
     public void OpenRoulette() { RefreshRoulette(); Show(roulette); }
     public void OpenPause()
     {
@@ -252,8 +152,7 @@ public sealed class AstryxUI : MonoBehaviour
     {
         if (currentMenu != null) currentMenu.SetActive(false);
         currentMenu = menu;
-        if (menu != itemPopup) pendingCanisterSlot = -1;
-        hud.SetActive(menu == null || menu == itemPopup || menu == roulette);
+        hud.SetActive(menu == null || menu == inventoryBar.Popup || menu == roulette);
         hudInput.interactable = menu == null;
         hudInput.blocksRaycasts = menu == null;
         if (menu != null) menu.SetActive(true);

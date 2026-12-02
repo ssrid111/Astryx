@@ -11,7 +11,7 @@ using UImage = UnityEngine.UI.Image;
 
 public static class SwethaLevel2Builder
 {
-    public const string Source = "Assets/Scenes/AlyssaScene.unity";
+    public const string Source = "Assets/Scenes/Level1.unity";
     public const string Destination = "Assets/Scenes/Swetha Scene Level 2.unity";
     public const string MenuPath = "Assets/Scenes/Astryx Main Menu.unity";
     static readonly Color Ink = new Color32(36, 35, 75, 255);
@@ -21,7 +21,7 @@ public static class SwethaLevel2Builder
     static Sprite cardSurface;
     static SerializedObject serialized;
 
-    [MenuItem("Tools/Astryx/Level 2/Create From Alyssa Scene")]
+    [MenuItem("Tools/Astryx/Level 2/Create From Level1")]
     public static void CreateFromMenu()
     {
         if (EditorApplication.isPlaying || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -47,7 +47,7 @@ public static class SwethaLevel2Builder
             System.IO.File.Copy(Source, Destination, true); // Preserve this owned Level 2 scene's existing GUID.
             AssetDatabase.ImportAsset(Destination, ImportAssetOptions.ForceUpdate);
         }
-        else if (!AssetDatabase.CopyAsset(Source, Destination)) throw new System.IO.IOException("Could not clone AlyssaScene.");
+        else if (!AssetDatabase.CopyAsset(Source, Destination)) throw new System.IO.IOException("Could not clone Level1.");
         var scene = EditorSceneManager.OpenScene(Destination, OpenSceneMode.Single);
         var roots = scene.GetRootGameObjects();
         var oldUI = roots.SelectMany(r => r.GetComponentsInChildren<AstryxUI>(true)).First();
@@ -171,7 +171,7 @@ public static class SwethaLevel2Builder
         if (!upgrade) CreateMenuScene();
         ConfigureBuildScenes();
         EditorSceneManager.OpenScene(MenuPath, OpenSceneMode.Single);
-        Debug.Log("LEVEL2 BUILD COMPLETE: room exploration, popup puzzle and live inventory grid wired. Original AlyssaScene preserved.");
+        Debug.Log("LEVEL2 BUILD COMPLETE: room exploration, popup puzzle and live inventory grid wired. Original Level1 preserved.");
     }
     static Level2InventoryGrid BuildInventory(RectTransform stage, RectTransform roomHud, SwethaLevel2UI owner, InventorySystem inventory)
     {

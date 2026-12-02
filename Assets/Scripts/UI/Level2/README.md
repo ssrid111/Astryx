@@ -1,12 +1,12 @@
 # Level 2 — room, inventory grid, and matching popup
 
-Only Swetha Scene Level 2 is changed in this revision. AlyssaScene and the team's Level 1/backend source remain unchanged. The proposed Level 1 circuit-repair/door work was cancelled and has not been implemented.
+Only Swetha Scene Level 2 is changed in this revision. Level1 and the team's Level 1/backend source remain unchanged. The proposed Level 1 circuit-repair/door work was cancelled and has not been implemented.
 
 ## Play
 
 Open Assets/Scenes/Astryx Main Menu.unity, press Play, and choose Level 02. Enter the room from the brief. Use WASD to explore, E to pick up a nearby canister, I (or Inventory / I) to open the inventory, and Pattern Terminal to open the 12-card matching puzzle. E also opens the terminal when standing near it.
 
-The original AlyssaScene still has its own Level 1 inventory UI. Select **Swetha Scene Level 2** to review the new inventory.
+The original Level1 still has its own Level 1 inventory UI. Select **Swetha Scene Level 2** to review the new inventory.
 
 ## Inventory
 

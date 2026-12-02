@@ -18,9 +18,9 @@ sealed class FateRoulettePlaytest : EditorWindow
     void OnGUI()
     {
         selectedOutcome = EditorGUILayout.Popup("Outcome", selectedOutcome, Outcomes);
-        if (!EditorApplication.isPlaying || SceneManager.GetActiveScene().name != "AlyssaScene")
+        if (!EditorApplication.isPlaying || SceneManager.GetActiveScene().name != "Level1")
         {
-            EditorGUILayout.HelpBox("Enter Play Mode in AlyssaScene.", MessageType.Info);
+            EditorGUILayout.HelpBox("Enter Play Mode in Level1.", MessageType.Info);
             return;
         }
 
