@@ -280,7 +280,7 @@ MonoBehaviour:
   inventory: {fileID: 428123869}
   itemName: O2 Canister
   interactionDistance: 1.5
-  icon: {fileID: 2800000, guid: 0c9a122c8e62fd941b59a7d47bf5e088, type: 3}
+  icon: {fileID: 2800000, guid: 66e03697da394b38807791553e463ba8, type: 3}
   worldSize: 0.6
 --- !u!212 &229982122
 SpriteRenderer:
@@ -379,17 +379,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &428123877 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7100000959, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-  m_PrefabInstance: {fileID: 7100000580}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 51d56b0857d6443f0a23869f10eceb5d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AstryxSceneFlow
 --- !u!114 &428123867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -416,6 +405,8 @@ MonoBehaviour:
   complete: {fileID: 7100000398}
   failure: {fileID: 7100000431}
   threat: {fileID: 7100000162}
+  readingPanel: {fileID: 0}
+  acknowledgmentPanel: {fileID: 0}
   hudInput: {fileID: 7100000579}
   oxygenMeter: {fileID: 7100000901}
   oxygenLabel: {fileID: 7100000023}
@@ -439,6 +430,23 @@ MonoBehaviour:
     door. Look for the highlighted panel.
   inventoryBar: {fileID: 7100000900}
   reserveRepairCableSlot: 0
+  uiAudio: {fileID: 0}
+  musicAudio: {fileID: 0}
+  warningAudio: {fileID: 0}
+  tensionAudio: {fileID: 0}
+  threatAudio: {fileID: 0}
+  scareAudio: {fileID: 0}
+  rouletteAudio: {fileID: 0}
+  clickClip: {fileID: 0}
+  menuClip: {fileID: 0}
+  announcementClip: {fileID: 0}
+  positiveClip: {fileID: 0}
+  negativeClip: {fileID: 0}
+  pickupClip: {fileID: 0}
+  oxygenUseClip: {fileID: 0}
+  doorClip: {fileID: 0}
+  missionClip: {fileID: 0}
+  gameOverClip: {fileID: 0}
 --- !u!114 &428123868
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454,6 +462,7 @@ MonoBehaviour:
   puzzleTimer: {fileID: 0}
   inventory: {fileID: 428123869}
   ghost: {fileID: 2034593885}
+  oxygenLossReplacesGhost: 0
   bonusCanister: {fileID: 7100000576}
   startingOxygen: 100
   oxygenDrainPerSecond: 1
@@ -547,6 +556,18 @@ MonoBehaviour:
   canisters:
   - {fileID: 229982121}
   - {fileID: 7100000576}
+  saveFileName: astryx-fate-save.json
+--- !u!114 &428123877 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7100000959, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+  m_PrefabInstance: {fileID: 7100000580}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51d56b0857d6443f0a23869f10eceb5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AstryxSceneFlow
 --- !u!114 &569832677 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5294191645668620443, guid: 71da6177ff8900848b3f1273644be391, type: 3}
@@ -921,6 +942,8 @@ MonoBehaviour:
   cablePickup: {fileID: 569832677}
   repairPanel: {fileID: 1322806454}
   exitDoor: {fileID: 1572912787}
+  wallRiddle: {fileID: 0}
+  saveFileName: astryx-demo-save.json
 --- !u!4 &2091107998
 Transform:
   m_ObjectHideFlags: 0
@@ -1344,10 +1367,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 7100000201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_text
-      value: Find the repair cable. Press E at the broken power panel to restore power, then walk to the open exit before oxygen runs out.
-      objectReference: {fileID: 0}
     - target: {fileID: 7100000001, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_Name
       value: Astryx UI
@@ -1539,6 +1558,11 @@ PrefabInstance:
     - target: {fileID: 7100000153, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100000201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: Find the repair cable. Press E at the broken power panel to restore
+        power, then walk to the open exit before oxygen runs out.
       objectReference: {fileID: 0}
     - target: {fileID: 7100000214, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -1804,6 +1828,10 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
+    - target: {fileID: 7100000396, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_text
+      value: MAIN MENU
+      objectReference: {fileID: 0}
     - target: {fileID: 7100000397, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
       value: 1
@@ -1904,10 +1932,6 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
-    - target: {fileID: 7100000396, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
-      propertyPath: m_text
-      value: MAIN MENU
-      objectReference: {fileID: 0}
     - target: {fileID: 7100000950, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -1951,14 +1975,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4216201121770612207, guid: 0d85aac0779d968489dad2abec47af2a, type: 3}
-      propertyPath: m_Size.x
-      value: 2.05
-      objectReference: {fileID: 0}
-    - target: {fileID: 4216201121770612207, guid: 0d85aac0779d968489dad2abec47af2a, type: 3}
-      propertyPath: m_Offset.x
-      value: 0.525
-      objectReference: {fileID: 0}
     - target: {fileID: 1170279332215728576, guid: 0d85aac0779d968489dad2abec47af2a, type: 3}
       propertyPath: m_Name
       value: WalltopLeft
@@ -2003,6 +2019,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4216201121770612207, guid: 0d85aac0779d968489dad2abec47af2a, type: 3}
+      propertyPath: m_Size.x
+      value: 2.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 4216201121770612207, guid: 0d85aac0779d968489dad2abec47af2a, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.525
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2016,14 +2040,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 6237361349801759678, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
-      propertyPath: m_Size.y
-      value: 1.75
-      objectReference: {fileID: 0}
-    - target: {fileID: 6237361349801759678, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
-      propertyPath: m_Offset.y
-      value: 0.375
-      objectReference: {fileID: 0}
     - target: {fileID: 2013079008249706112, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -2067,6 +2083,14 @@ PrefabInstance:
     - target: {fileID: 2650223428337397287, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
       propertyPath: m_Name
       value: WalltopBottom
+      objectReference: {fileID: 0}
+    - target: {fileID: 6237361349801759678, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
+      propertyPath: m_Size.y
+      value: 1.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 6237361349801759678, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.375
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2309,6 +2333,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6586184046543625220, guid: d23e9c081715e2b449558a86b3a0f420, type: 3}
+      propertyPath: fate
+      value: 
+      objectReference: {fileID: 428123868}
+    - target: {fileID: 6586184046543625220, guid: d23e9c081715e2b449558a86b3a0f420, type: 3}
       propertyPath: repairPanel
       value: 
       objectReference: {fileID: 1322806454}
@@ -2316,10 +2344,6 @@ PrefabInstance:
       propertyPath: playerInventory
       value: 
       objectReference: {fileID: 826803043}
-    - target: {fileID: 6586184046543625220, guid: d23e9c081715e2b449558a86b3a0f420, type: 3}
-      propertyPath: fate
-      value:
-      objectReference: {fileID: 428123868}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2333,22 +2357,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 245160660475586466, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
-      propertyPath: sharedInventory
-      value:
-      objectReference: {fileID: 428123869}
-    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
-      propertyPath: m_Size.x
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
-      propertyPath: m_Size.y
-      value: 0.55
-      objectReference: {fileID: 0}
-    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
-      propertyPath: m_Offset.y
-      value: -0.225
-      objectReference: {fileID: 0}
     - target: {fileID: 158606289474117234, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
@@ -2388,6 +2396,22 @@ PrefabInstance:
     - target: {fileID: 158606289474117234, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 245160660475586466, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: sharedInventory
+      value: 
+      objectReference: {fileID: 428123869}
+    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Size.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Size.y
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.225
       objectReference: {fileID: 0}
     - target: {fileID: 7106632527562875598, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_Interpolate

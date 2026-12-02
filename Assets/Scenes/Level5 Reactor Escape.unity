@@ -10268,7 +10268,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000423, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -165
+      value: -158
       objectReference: {fileID: 0}
     - target: {fileID: 7100000427, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_SizeDelta.x
@@ -10474,6 +10474,14 @@ PrefabInstance:
       propertyPath: transitionAudio
       value:
       objectReference: {fileID: 1483142327}
+    - target: {fileID: 7100001201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 158
+      objectReference: {fileID: 0}
+    - target: {fileID: 7100001201, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -88
+      objectReference: {fileID: 0}
     - target: {fileID: 7100001208, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
       value: 2

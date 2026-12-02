@@ -10,14 +10,14 @@ using UnityEngine.UI;
 public sealed class AstryxMainMenu : MonoBehaviour
 {
     [SerializeField] string gameplayScene = AstryxSceneFlow.LevelOne;
-    [SerializeField] string levelTwoScene = AstryxSceneFlow.LevelTwo;
     [Tooltip("Turn off to let the team's scene loader handle Start Mission through the event below.")]
     [SerializeField] bool useBuiltInSceneLoader = true;
     [SerializeField] UnityEvent startMissionRequested = new UnityEvent();
 
     [SerializeField] CanvasGroup home;
     [SerializeField] GameObject modal;
-    [SerializeField] Button startButton, levelOneButton, levelTwoButton, backButton;
+    [SerializeField] Button startButton, backButton;
+    [SerializeField] Button[] levelButtons;
     [SerializeField] TMP_Text startLabel, homeStatus, modalStatus, volumeLabel, motionLabel;
     [SerializeField] Slider volumeSlider;
     [SerializeField] RectTransform astronautArt;
@@ -120,9 +120,7 @@ public sealed class AstryxMainMenu : MonoBehaviour
         LoadMission(gameplayScene);
     }
 
-    public void StartLevelTwo() => LoadMission(levelTwoScene);
-
-    void LoadMission(string scene)
+    public void LoadMission(string scene)
     {
         if (loading) return;
         if (string.IsNullOrWhiteSpace(scene) || !Application.CanStreamedLevelBeLoaded(scene))
@@ -158,7 +156,9 @@ public sealed class AstryxMainMenu : MonoBehaviour
     {
         loading = value;
         home.interactable = !value && currentPage == null;
-        levelOneButton.interactable = levelTwoButton.interactable = backButton.interactable = !value;
+        foreach (var button in levelButtons)
+            button.interactable = !value;
+        backButton.interactable = !value;
         startLabel.text = value ? "LAUNCHING…" : startText;
     }
 
