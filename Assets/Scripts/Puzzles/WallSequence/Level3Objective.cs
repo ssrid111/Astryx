@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 // =============================================================================
 // Level3Objective
@@ -17,16 +16,6 @@ public class Level3Objective : MonoBehaviour
     [SerializeField] private WallSequencePuzzle puzzle;
     [SerializeField] private ExitDoor           exitDoor;
     [SerializeField] private TMP_Text           objective;
-    [SerializeField] private Button             mainMenuButton;
-
-    private void Start()
-    {
-        if (mainMenuButton != null)
-            mainMenuButton.onClick.AddListener(() =>
-            {
-                if (!AstryxSceneFlow.LoadMenu()) Debug.LogError("Main menu scene is unavailable.");
-            });
-    }
 
     private void LateUpdate()
     {

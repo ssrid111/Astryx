@@ -161,7 +161,7 @@ public static class SwethaLevel2Builder
 
         var complete = Popup("Level 2 Complete", stage, "SIGNALS RESTORED!");Set("complete", complete.parent.gameObject);
         Set("summaryLabel", Text("Final stats", complete, "All 6 pairs matched", new Vector2(0, 50), new Vector2(740, 140), 29, true));
-        Set("continueButton", Button("Continue to Level 3", complete, "CONTINUE TO LEVEL 3", new Vector2(-180, -70), new Vector2(320, 54), Purple));
+        Set("continueButton", Button("Next Level", complete, "NEXT LEVEL", new Vector2(-180, -70), new Vector2(320, 54), Purple));
         Set("completeRoomButton", Button("Back to Room", complete, "BACK TO ROOM", new Vector2(180, -70), new Vector2(320, 54), Purple));
         Set("replayButton", Button("Play Again", complete, "PLAY AGAIN", new Vector2(-180, -160), new Vector2(320, 64), Purple));
         Set("completeHomeButton", Button("Main Menu", complete, "MAIN MENU", new Vector2(180, -160), new Vector2(320, 64), Purple));
