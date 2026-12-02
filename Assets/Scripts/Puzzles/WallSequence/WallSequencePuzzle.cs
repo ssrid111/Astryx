@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 // WallSequencePuzzle
 // Author: Hamitha Viyyapu
 //
-// The locked exit displays the riddle. Pressing the wall symbols in the
+// The wall panel displays the riddle. Pressing the wall symbols in the
 // correct order opens the exit.
 //   - Wrong button: progress resets, the player loses oxygen, the screen
 //     shakes and every symbol slides to a different wall spot.
@@ -30,6 +30,9 @@ public class WallSequencePuzzle : MonoBehaviour
     [SerializeField] private float        shuffleSeconds = 0.6f;
 
     [Header("Riddle")]
+    [SerializeField] private Transform        riddleInteractPoint;
+    [SerializeField] private PlayerInventory  player;
+    [SerializeField, Min(0.1f)] private float riddleReadDistance = 1.5f;
     [SerializeField] private AstryxUI         roomUI;
     [SerializeField] private TMP_Text         riddleText;
     [SerializeField, TextArea(4, 10)] private string riddle;
@@ -157,9 +160,11 @@ public class WallSequencePuzzle : MonoBehaviour
 
     private void ReadRiddleOnInteract()
     {
-        if (Solved || roomUI == null || exitDoor == null || !exitDoor.PlayerInRange || !Application.isFocused ||
+        if (Solved || roomUI == null || riddleInteractPoint == null || player == null || !Application.isFocused ||
             Keyboard.current?.eKey.wasPressedThisFrame != true) return;
-        roomUI.OpenReadingPanel();
+
+        Vector2 offset = (Vector2)(player.transform.position - riddleInteractPoint.position);
+        if (offset.sqrMagnitude <= riddleReadDistance * riddleReadDistance) roomUI.OpenReadingPanel();
     }
 
     private void UpdateLights()

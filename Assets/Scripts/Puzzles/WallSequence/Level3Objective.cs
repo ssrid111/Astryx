@@ -19,6 +19,6 @@ public class Level3Objective : MonoBehaviour
         if (puzzle == null || objective == null || puzzle.Solved) return;
         if (exitDoor != null && exitDoor.IsDemoCompleted) return;
 
-        objective.text = $"Solve the wall riddle ({puzzle.Progress}/{puzzle.Length}). Press E at the door to read it.";
+        objective.text = $"Solve the wall riddle ({puzzle.Progress}/{puzzle.Length}). Press E at the panel above the lights.";
     }
 }
