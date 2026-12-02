@@ -12,14 +12,11 @@ EditorBuildSettings:
     path: Assets/Scenes/Level1.unity
     guid: d79425fea42970f4bb6943a4a84ccd49
   - enabled: 1
-    path: Assets/Scenes/Swetha Scene Level 2.unity
-    guid: 51cfe63d15d6a4a8982014a629f2c195
+    path: Assets/Scenes/Level2 Repair Table.unity
+    guid: 22090263abdc6eb46a58059aba93e681
   - enabled: 1
-    path: Assets/Scenes/Level3.unity
-    guid: f5a32c6904edc49b7bfbfe1cf4d18236
-  - enabled: 1
-    path: Assets/Scenes/Level4.unity
-    guid: c7edc80cae9f347eeb9c7bdd0533bfcf
+    path: Assets/Scenes/Level3 Navigation Log.unity
+    guid: 0b2f2e5a9e6231a42bb82182e843fb4c
   - enabled: 1
     path: Assets/Scenes/Level4 Distress Beacon.unity
     guid: d22a12757fb84bd4c87236eb0177078a

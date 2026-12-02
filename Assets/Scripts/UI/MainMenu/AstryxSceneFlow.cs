@@ -6,8 +6,8 @@ public sealed class AstryxSceneFlow : MonoBehaviour
 {
     public const string MenuScene = "Astryx Main Menu";
     public const string LevelOne = "Level1";
-    public const string LevelTwo = "Swetha Scene Level 2";
-    public const string LevelThree = "Level3";
+    public const string LevelTwo = "Level2 Repair Table";
+    public const string LevelThree = "Level3 Navigation Log";
     [SerializeField] string nextLevelScene;
     [SerializeField] Button nextLevelButton;
 

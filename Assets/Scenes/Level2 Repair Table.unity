@@ -171,7 +171,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.045}
+  m_Offset: {x: 0, y: 0.15}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -181,8 +181,8 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.84, y: 0.47}
-  m_EdgeRadius: 0.04
+  m_Size: {x: 1.5, y: 0.3}
+  m_EdgeRadius: 0.02
 --- !u!212 &32570820
 SpriteRenderer:
   serializedVersion: 3
@@ -13769,6 +13769,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4216201121770612207, guid: 0d85aac0779d968489dad2abec47af2a, type: 3}
+      propertyPath: m_Size.x
+      value: 2.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 4216201121770612207, guid: 0d85aac0779d968489dad2abec47af2a, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.525
+      objectReference: {fileID: 0}
     - target: {fileID: 1170279332215728576, guid: 0d85aac0779d968489dad2abec47af2a, type: 3}
       propertyPath: m_Name
       value: WalltopLeft
@@ -13826,6 +13834,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 6237361349801759678, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
+      propertyPath: m_Size.y
+      value: 1.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 6237361349801759678, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.375
+      objectReference: {fileID: 0}
     - target: {fileID: 2013079008249706112, guid: fffba79f6f0a9d4429fcb796744c4a66, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -14009,6 +14025,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1605525323162839593, guid: 1f05af12031673e46b35a56da25cc27d, type: 3}
+      propertyPath: m_Size.y
+      value: 1.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 1605525323162839593, guid: 1f05af12031673e46b35a56da25cc27d, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.375
+      objectReference: {fileID: 0}
     - target: {fileID: 2381818025911199488, guid: 1f05af12031673e46b35a56da25cc27d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -14135,6 +14159,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Size.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
+      propertyPath: m_Size.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 158606289474117234, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
@@ -14177,14 +14209,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7106632527562875598, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
       propertyPath: m_Interpolate
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
-      propertyPath: m_Size.x
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 1052668088137996131, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
-      propertyPath: m_Size.y
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8364342292487661619, guid: 42f5cf3a092663642afe065071c6dabb, type: 3}
@@ -14341,6 +14365,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1283533675989152525, guid: 184f0c247ddaf9a49bee528fef865419, type: 3}
+      propertyPath: m_Size.x
+      value: 2.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 1283533675989152525, guid: 184f0c247ddaf9a49bee528fef865419, type: 3}
+      propertyPath: m_Offset.x
+      value: -0.525
+      objectReference: {fileID: 0}
     - target: {fileID: 3060119754950635720, guid: 184f0c247ddaf9a49bee528fef865419, type: 3}
       propertyPath: m_Name
       value: WalltopRight

@@ -25,9 +25,15 @@ public static class RepairTableSceneSetup
         var data = new SerializedObject(ui);
         var player = (PlayerMovement)data.FindProperty("playerMovement").objectReferenceValue;
         var playerCollider = player.GetComponent<BoxCollider2D>();
-        playerCollider.size = new Vector2(0.8f, 1f);
+        Vector2 size = new Vector2(0.8f, 1f);
+        Vector2 clearance = Vector2.Scale(playerCollider.size - size, player.transform.lossyScale) * .5f;
+        playerCollider.size = size;
         PrefabUtility.RecordPrefabInstancePropertyModifications(playerCollider);
 
+        ExtendWall(roots, "Walltop", Vector2.down * clearance.y);
+        ExtendWall(roots, "WalltopBottom", Vector2.up * clearance.y);
+        ExtendWall(roots, "WalltopLeft", Vector2.right * clearance.x);
+        ExtendWall(roots, "WalltopRight", Vector2.left * clearance.x);
         var terminal = (Transform)data.FindProperty("terminal").objectReferenceValue;
         var terminalRenderer = terminal.GetComponent<SpriteRenderer>();
         terminalRenderer.enabled = false;
@@ -43,9 +49,9 @@ public static class RepairTableSceneSetup
         renderer.sortingLayerID = terminalRenderer.sortingLayerID;
         renderer.sortingOrder = 7;
         var collider = table.GetComponent<BoxCollider2D>();
-        collider.size = new Vector2(1.84f, 0.47f);
-        collider.offset = new Vector2(0f, -0.045f);
-        collider.edgeRadius = 0.04f;
+        collider.size = new Vector2(1.5f, 0.3f);
+        collider.offset = new Vector2(0f, 0.15f);
+        collider.edgeRadius = 0.02f;
 
         var canister = AssetDatabase.LoadAssetAtPath<Sprite>(CanisterPath);
         if (canister == null)
@@ -108,6 +114,15 @@ public static class RepairTableSceneSetup
         if (!EditorSceneManager.SaveScene(scene))
             throw new InvalidOperationException("Could not save the copied scene.");
         Debug.Log("REPAIR TABLE SCENE SAVED");
+    }
+
+    private static void ExtendWall(GameObject[] roots, string name, Vector2 worldExtension)
+    {
+        var wall = roots.Single(root => root.name == name).GetComponent<BoxCollider2D>();
+        Vector2 extension = wall.transform.InverseTransformVector(worldExtension);
+        wall.size += new Vector2(Mathf.Abs(extension.x), Mathf.Abs(extension.y));
+        wall.offset += extension * .5f;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(wall);
     }
 
     private static void Replace(TMP_Text[] texts, string before, string after, bool prefix = false)

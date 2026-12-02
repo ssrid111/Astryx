@@ -1909,7 +1909,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7100000959, guid: be0411fb94ec40a0905d19ceca322a09, type: 3}
       propertyPath: nextLevelScene
-      value: Swetha Scene Level 2
+      value: Level2 Repair Table
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

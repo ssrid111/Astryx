@@ -242,7 +242,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AstryxMainMenu
   gameplayScene: Level1
-  levelTwoScene: Swetha Scene Level 2
+  levelTwoScene: Level2 Repair Table
   useBuiltInSceneLoader: 1
   startMissionRequested:
     m_PersistentCalls:
