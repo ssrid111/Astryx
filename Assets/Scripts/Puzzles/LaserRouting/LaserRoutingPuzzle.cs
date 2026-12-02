@@ -87,7 +87,11 @@ public class LaserRoutingPuzzle : MonoBehaviour
     [Header("Feel")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip   rotateClip, shiftClip, surgeClip, alarmClip, chargedClip, doorClip, launchClip;
+    [SerializeField] private AudioSource alarmAudio;
+    [SerializeField] private AudioClip beamClip;
     [SerializeField] private CameraShake cameraShake;
+    private bool beamSoundStarted;
+    private float nextRotateSound, nextBeamSound;
 
     private const int PoolSize = 24;
     private readonly List<SpriteRenderer> cores = new List<SpriteRenderer>();
@@ -123,6 +127,7 @@ public class LaserRoutingPuzzle : MonoBehaviour
     private void OnDisable()
     {
         if (alien != null) alien.Appeared -= ShowBlobWarning;
+        if (alarmAudio != null) alarmAudio.Stop();
     }
 
     private void Awake()
@@ -169,7 +174,11 @@ public class LaserRoutingPuzzle : MonoBehaviour
             return;
         }
         mirror.SetSlash(!mirror.Slash);
-        Play(rotateClip);
+        if (Time.unscaledTime >= nextRotateSound)
+        {
+            Play(rotateClip);
+            nextRotateSound = Time.unscaledTime + Mathf.Max(.18f, rotateClip != null ? rotateClip.length : 0f);
+        }
     }
 
     public LaserMirror ClosestMirror(Vector3 position)
@@ -191,6 +200,9 @@ public class LaserRoutingPuzzle : MonoBehaviour
     {
         bool paused = fate == null || fate.IsPaused || fate.Oxygen <= 0f;
 
+        bool beamRunning = !paused && !podReady;
+        if (beamRunning && !beamSoundStarted) PlayBeamSound();
+        beamSoundStarted = beamRunning;
         LaserGrid.Result trace = TraceBeam();
         List<Vector3> points = BeamPoints(trace, out beamOnReceiver, out blobBlocking);
         DrawBeam(points);
@@ -354,6 +366,7 @@ public class LaserRoutingPuzzle : MonoBehaviour
         charge = 0.5f;
         SetReactorColors();
         Play(shiftClip);
+        PlayBeamSound();
         if (cameraShake != null) cameraShake.Shake(0.35f, 0.8f);
         StartCoroutine(Flash(flashOverlay, new Color(1f, 0.35f, 0.25f), 0.45f, 0.6f));
         ShowBanner("REACTOR SHIFT!\n<size=55%>The beam now fires from the other wall</size>", 3f);
@@ -408,10 +421,18 @@ public class LaserRoutingPuzzle : MonoBehaviour
         float a = alarm ? 0.12f + 0.12f * Mathf.Sin(Time.time * 8f) : 0f;
         Color c = alarmOverlay.color; c.a = Mathf.MoveTowards(c.a, a, Time.deltaTime * 2f); alarmOverlay.color = c;
 
-        if (alarm && Time.time >= nextAlarm)
+        // A ten-second alarm must not be retriggered every three seconds.
+        // Low oxygen takes priority if the shared UI is already sounding its alarm.
+        if (alarmAudio != null)
+        {
+            bool audible = alarm && fate.Oxygen > 25f;
+            if (audible && !alarmAudio.isPlaying) alarmAudio.Play();
+            else if (!audible && alarmAudio.isPlaying) alarmAudio.Stop();
+        }
+        else if (alarm && Time.time >= nextAlarm)
         {
             Play(alarmClip);
-            nextAlarm = Time.time + 3f;
+            nextAlarm = Time.time + Mathf.Max(3f, alarmClip != null ? alarmClip.length : 0f);
         }
     }
 
@@ -488,6 +509,13 @@ public class LaserRoutingPuzzle : MonoBehaviour
     }
 
     private static Color Clear(Color c) { c.a = 0f; return c; }
+
+    private void PlayBeamSound()
+    {
+        if (Time.unscaledTime < nextBeamSound) return;
+        Play(beamClip);
+        nextBeamSound = Time.unscaledTime + (beamClip != null ? beamClip.length : .2f);
+    }
 
     private void Play(AudioClip clip)
     {

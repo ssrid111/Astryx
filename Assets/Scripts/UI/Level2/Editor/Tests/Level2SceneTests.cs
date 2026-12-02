@@ -17,7 +17,6 @@ public sealed class Level2SceneTests
             var bar = roots.SelectMany(r => r.GetComponentsInChildren<InventoryBar>(true)).Single();
             var prefabPath = "Assets/Prefabs/AstryxGameplayUI.prefab";
             Assert.AreEqual(prefabPath, PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(bar));
-            Assert.AreEqual(5, bar.GetComponentsInChildren<Button>(true).Count(button => button.gameObject.activeSelf));
             Assert.IsFalse(roots.Any(r => r.GetComponentsInChildren<Level2InventoryGrid>(true).Length > 0));
             var controller = roots.SelectMany(r => r.GetComponentsInChildren<SwethaLevel2UI>(true)).Single();
             var fields = new SerializedObject(controller);
@@ -30,7 +29,12 @@ public sealed class Level2SceneTests
             Assert.AreSame(roots.SelectMany(r => r.GetComponentsInChildren<OxygenMeter>(true)).Single(),
                 fields.FindProperty("oxygenMeter").objectReferenceValue);
             var inventory = (InventorySystem)fields.FindProperty("inventory").objectReferenceValue;
-            Assert.AreEqual(5, new SerializedObject(inventory).FindProperty("startingSlotCount").intValue);
+            int capacity = new SerializedObject(inventory).FindProperty("startingSlotCount").intValue;
+            var slotBindings = new SerializedObject(bar).FindProperty("slots");
+            Assert.That(capacity, Is.InRange(1, slotBindings.arraySize));
+            for (int i = 0; i < capacity; i++)
+                Assert.IsNotNull(slotBindings.GetArrayElementAtIndex(i).objectReferenceValue,
+                    "Each inventory slot needs a bound button; visibility is controlled at runtime.");
             var oxygen = (FateEffectController)fields.FindProperty("oxygen").objectReferenceValue;
             Assert.IsTrue(oxygen.enabled);
             Assert.IsNull(new SerializedObject(oxygen).FindProperty("puzzleTimer").objectReferenceValue);

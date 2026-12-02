@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -10,6 +11,10 @@ public sealed class AstryxSceneFlow : MonoBehaviour
     public const string LevelThree = "Level3 Navigation Log";
     [SerializeField] string nextLevelScene;
     [SerializeField] Button nextLevelButton;
+
+    [Header("Optional scene transition audio")]
+    [SerializeField] AudioSource transitionAudio;
+    bool loading;
 
     void Start()
     {
@@ -32,7 +37,21 @@ public sealed class AstryxSceneFlow : MonoBehaviour
 
     public void ContinueToNextLevel()
     {
-        if (string.IsNullOrEmpty(nextLevelScene) || !Load(nextLevelScene))
+        if (loading) return;
+        if (string.IsNullOrEmpty(nextLevelScene) || !Application.CanStreamedLevelBeLoaded(nextLevelScene))
+        {
             Debug.LogError("The next level is unavailable in the active scene list.", this);
+            return;
+        }
+        if (transitionAudio == null || transitionAudio.clip == null) Load(nextLevelScene);
+        else StartCoroutine(ContinueWithAudio());
+    }
+    IEnumerator ContinueWithAudio()
+    {
+        loading = true;
+        if (nextLevelButton != null) nextLevelButton.interactable = false;
+        transitionAudio.Play();
+        yield return new WaitForSecondsRealtime(Mathf.Min(.6f, transitionAudio.clip.length));
+        Load(nextLevelScene);
     }
 }

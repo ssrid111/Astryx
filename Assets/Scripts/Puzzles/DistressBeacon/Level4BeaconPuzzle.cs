@@ -28,6 +28,11 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     [SerializeField] Button collectButton,installButton,transmitButton;
     [SerializeField] Slider frequencyDial;
     [SerializeField] RectTransform[] targetSignal,currentSignal;
+    [Header("Scene audio")]
+    [SerializeField] AudioSource puzzleAudio, stationAudio;
+    [SerializeField] AudioClip analyzerLoop, radioLoop, clearClip, collectClip, installClip, alignedClip, transmitClip;
+    bool wasClear, wasAligned;
+    float nextClearSound, nextAlignedSound;
     bool bandA,bandB,bandC,loading;
     Collider2D pilotCollider, decoderFootprint, beaconFootprint;
     string filterFeedback, beaconFeedback;
@@ -68,7 +73,30 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
             RefreshStationLabel(decoderLabel, "01 / SIGNAL ANALYZER", decoderStation, decoderFootprint);
         if (beaconLabel != null)
             RefreshStationLabel(beaconLabel, "02 / DISTRESS BEACON", beaconStation, beaconFootprint);
+        UpdateStationAudio();
         Refresh();
+    }
+    void Play(AudioClip clip, float gain = .5f)
+    {
+        if (puzzleAudio != null && clip != null) puzzleAudio.PlayOneShot(clip, gain);
+    }
+    void UpdateStationAudio()
+    {
+        if (stationAudio == null) return;
+        AudioClip desired = Complete || fate.EquipmentFailed || fate.Oxygen <= 0f ? null
+            : decoderPopup.activeInHierarchy ? analyzerLoop : beaconPopup.activeInHierarchy ? radioLoop : null;
+        if (stationAudio.clip != desired)
+        {
+            stationAudio.Stop();
+            stationAudio.clip = desired;
+        }
+        if (desired != null && !stationAudio.isPlaying) stationAudio.Play();
+        else if (desired == null && stationAudio.isPlaying) stationAudio.Stop();
+    }
+    void OnDisable()
+    {
+        if (stationAudio != null) stationAudio.Stop();
+        if (puzzleAudio != null) puzzleAudio.Stop();
     }
     bool NearCrystal()
     {
@@ -112,19 +140,19 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
         if(!SignalClear||CrystalCollected||!fate.SpinUsed||fate.EquipmentFailed||fate.Oxygen<=0||loading)return;
         if(!decoderPopup.activeInHierarchy&&!NearCrystal())return;
         if(!inventory.AddItem(CrystalItem)){filterFeedback="Inventory full. Free a slot.";Refresh();return;}
-        filterFeedback=null;CrystalCollected=true;crystalObject.SetActive(false);Refresh();
+        Play(collectClip);filterFeedback=null;CrystalCollected=true;crystalObject.SetActive(false);Refresh();
     }
     public void InstallCrystal()
     {
         if(!beaconPopup.activeInHierarchy||!CrystalCollected||CrystalInstalled||fate.EquipmentFailed||fate.Oxygen<=0||loading)return;
         if(!inventory.UseItem(CrystalItem)){beaconFeedback="The Crystal is missing or its inventory slot is locked.";Refresh();return;}
-        beaconFeedback=null;CrystalInstalled=true;Refresh();
+        Play(installClip);beaconFeedback=null;CrystalInstalled=true;Refresh();
     }
     public void Tune(float value){Refresh();}
     public void Transmit()
     {
         if(!beaconPopup.activeInHierarchy||!Aligned||Complete||fate.EquipmentFailed||fate.Oxygen<=0||loading)return;
-        Complete=true;fate.ClearEffects();roomUI.CloseMenu();
+        Play(transmitClip);Complete=true;fate.ClearEffects();roomUI.CloseMenu();
         completionPanel.RestoreState(true);exitDoor.Open();Refresh();
     }
     public void RestartLevel()=>Load(gameObject.scene.name);
@@ -136,6 +164,18 @@ public sealed class Level4BeaconPuzzle : MonoBehaviour
     }
     void Refresh()
     {
+        if (SignalClear && !wasClear && !CrystalCollected && Time.unscaledTime >= nextClearSound)
+        {
+            Play(clearClip, .35f);
+            nextClearSound = Time.unscaledTime + (clearClip != null ? clearClip.length : .5f);
+        }
+        if (Aligned && !wasAligned && !Complete && Time.unscaledTime >= nextAlignedSound)
+        {
+            Play(alignedClip, .3f);
+            nextAlignedSound = Time.unscaledTime + (alignedClip != null ? alignedClip.length : .5f);
+        }
+        wasClear = SignalClear;
+        wasAligned = Aligned;
         filterButtons[0].GetComponentInChildren<TMP_Text>().text="BAND A / "+(bandA?"ON":"OFF");
         filterButtons[1].GetComponentInChildren<TMP_Text>().text="BAND B / "+(bandB?"ON":"OFF");
         filterButtons[2].GetComponentInChildren<TMP_Text>().text="BAND C / "+(bandC?"ON":"OFF");
