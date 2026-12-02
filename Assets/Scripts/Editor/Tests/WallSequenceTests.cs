@@ -99,6 +99,31 @@ public class WallSequenceTests
     }
 
     [Test]
+    public void ShuffleMovesEveryButton()
+    {
+        var random = new Random(565);
+        for (int run = 0; run < 200; run++)
+        {
+            int[] moves = WallSequence.Derangement(6, random);
+            for (int i = 0; i < moves.Length; i++)
+                Assert.AreNotEqual(i, moves[i], "A button stayed in its old spot.");
+        }
+    }
+
+    [Test]
+    public void ShuffleUsesEverySpotOnce()
+    {
+        int[] moves = WallSequence.Derangement(6, new Random(7));
+        CollectionAssert.AreEquivalent(new[] { 0, 1, 2, 3, 4, 5 }, moves);
+    }
+
+    [Test]
+    public void ShuffleNeedsTwoSpots()
+    {
+        Assert.Throws<ArgumentException>(() => WallSequence.Derangement(1, new Random()));
+    }
+
+    [Test]
     public void EmptyOrderIsRejected()
     {
         Assert.Throws<ArgumentException>(() => new WallSequence(new string[0]));

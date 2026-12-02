@@ -45,4 +45,27 @@ public sealed class WallSequence
 
     // Load game -> the hatch was already open.
     public void ForceSolved() => Progress = order.Length;
+
+    // Shuffle order for the wall spots where no button stays in its old spot,
+    // so a mistake always moves every symbol.
+    public static int[] Derangement(int count, Random random)
+    {
+        if (count < 2) throw new ArgumentException("Need at least two spots to shuffle.");
+        if (random == null) throw new ArgumentNullException(nameof(random));
+
+        var result = new int[count];
+        bool valid;
+        do
+        {
+            for (int i = 0; i < count; i++) result[i] = i;
+            for (int i = count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (result[i], result[j]) = (result[j], result[i]);
+            }
+            valid = true;
+            for (int i = 0; i < count && valid; i++) valid = result[i] != i;
+        } while (!valid);
+        return result;
+    }
 }
