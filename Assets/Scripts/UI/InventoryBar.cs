@@ -31,13 +31,13 @@ public sealed class InventoryBar : MonoBehaviour
     PlayerInventory cableInventory;
     Func<bool> canInspect;
     Action<GameObject> show;
-    Action onConsumed;
+    Action onConsumed, onInspected;
     int pendingCanister = -1;
 
     public GameObject Popup => popup;
 
     public void Bind(InventorySystem inventory, FateEffectController oxygen, PlayerInventory cableInventory,
-        Func<bool> canInspect, Action<GameObject> show, Action onConsumed)
+        Func<bool> canInspect, Action<GameObject> show, Action onConsumed, Action onInspected = null)
     {
         this.inventory = inventory;
         this.oxygen = oxygen;
@@ -45,6 +45,7 @@ public sealed class InventoryBar : MonoBehaviour
         this.canInspect = canInspect;
         this.show = show;
         this.onConsumed = onConsumed;
+        this.onInspected = onInspected;
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -126,6 +127,7 @@ public sealed class InventoryBar : MonoBehaviour
         if (!canInspect()) return;
         int inventoryIndex = index - (cableInventory != null ? 1 : 0);
         if (inventoryIndex >= inventory.SlotCount) return;
+        onInspected?.Invoke();
 
         pendingCanister = -1;
         itemTitle.text = $"Slot {index + 1}";

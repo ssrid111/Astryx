@@ -114,6 +114,7 @@ public class AirlockTrap : MonoBehaviour
 
         if (blobInside && BlobVisible)
         {
+            Play(ejectClip);
             // pull the blob out through the hatch (coroutines run after Update, so this wins)
             Transform blob = alien.transform;
             Vector3 start = blob.position, scale = blob.localScale;
@@ -136,7 +137,6 @@ public class AirlockTrap : MonoBehaviour
                 puzzle.BlobEjected();
                 puzzle.ShowBanner("BLOB EJECTED!\n<size=55%>Sucked out into space for good</size>", 3f);
             }
-            Play(ejectClip);
             if (cameraShake != null) cameraShake.Shake(0.4f, 0.8f);
             Debug.Log("[AIRLOCK] The blob was vented into space.");
         }

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -38,6 +39,15 @@ public sealed class AstryxUI : MonoBehaviour
     public bool IsMenuOpen=>currentMenu!=null;
     public void OpenExternalMenu(GameObject panel)=>Show(panel);
 
+    [Header("Optional level audio (assigned only in Levels 4 and 5)")]
+    [SerializeField] AudioSource uiAudio, musicAudio, warningAudio, tensionAudio, threatAudio, scareAudio, rouletteAudio;
+    [SerializeField] AudioClip clickClip, menuClip, announcementClip, positiveClip, negativeClip;
+    [SerializeField] AudioClip pickupClip, oxygenUseClip, doorClip, missionClip, gameOverClip;
+    bool heardSpin, failureSoundPlayed, doorSoundPlayed, audioInitialized;
+    int knownCanisters;
+    float nextClick, nextMenuSound, scareUntil;
+    bool wasThreatening;
+
     GameObject currentMenu;
     float? acknowledgmentTimeScale;
     PlayerMovement suspendedMovement;
@@ -71,7 +81,12 @@ public sealed class AstryxUI : MonoBehaviour
 
     void Start()
     {
-        inventoryBar.Bind(inventory, fate, reserveRepairCableSlot ? playerInventory : null, () => currentMenu == null, Show, Refresh);
+        inventoryBar.Bind(inventory, fate, reserveRepairCableSlot ? playerInventory : null, () => currentMenu == null, Show,
+            () => { PlayLevelSound(oxygenUseClip, .5f); Refresh(); }, PlayClick);
+        heardSpin = fate.SpinUsed;
+        knownCanisters = CountCanisters();
+        doorSoundPlayed = exitDoor.IsOpen;
+        audioInitialized = true;
         OpenBrief();
         Refresh();
     }
@@ -98,6 +113,7 @@ public sealed class AstryxUI : MonoBehaviour
     void Refresh()
     {
         float oxygen = fate.Oxygen;
+        UpdateLevelAudio();
         oxygenMeter.Show(oxygen, ReadingPanelOpen || acknowledgmentTimeScale.HasValue);
         modifier.text = fate.EquipmentFailed ? "Equipment failure"
             : fate.VisibilityMultiplier < 1 ? "Reduced visibility"
@@ -194,7 +210,13 @@ public sealed class AstryxUI : MonoBehaviour
         CloseMenu();
     }
 
-    void OnDisable() => ReleaseAcknowledgmentPause();
+    void OnDisable()
+    {
+        ReleaseAcknowledgmentPause();
+        StopAllCoroutines();
+        foreach (var source in new[] { uiAudio, musicAudio, warningAudio, tensionAudio, threatAudio, scareAudio, rouletteAudio })
+            if (source != null) source.Stop();
+    }
 
     void ReleaseAcknowledgmentPause()
     {
@@ -229,6 +251,11 @@ public sealed class AstryxUI : MonoBehaviour
     {
         bool acknowledging = acknowledgmentTimeScale.HasValue;
         if (acknowledging && menu != acknowledgmentPanel) return;
+        if (audioInitialized && menu != currentMenu && Time.unscaledTime >= nextMenuSound)
+        {
+            nextMenuSound = Time.unscaledTime + .6f;
+            PlayLevelSound(menu == brief ? announcementClip : menuClip, menu == brief ? .4f : .12f);
+        }
         if (currentMenu != null) currentMenu.SetActive(false);
         currentMenu = menu;
         bool reading = ReadingPanelOpen;
@@ -278,6 +305,87 @@ public sealed class AstryxUI : MonoBehaviour
         saveStatus.text = $"Room {(roomSuccess ? "OK" : "unavailable")}  •  Survival {(fateSuccess ? "OK" : "unavailable")}";
         if (load && roomSuccess && fateSuccess) CloseMenu();
         Refresh();
+    }
+
+    public void PlayClick()
+    {
+        if (Time.unscaledTime < nextClick) return;
+        nextClick = Time.unscaledTime + .2f;
+        PlayLevelSound(clickClip, .2f);
+    }
+
+    void PlayLevelSound(AudioClip clip, float gain)
+    {
+        if (uiAudio != null && clip != null) uiAudio.PlayOneShot(clip, gain);
+    }
+
+    int CountCanisters()
+    {
+        int count = 0;
+        foreach (var slot in inventory.Slots)
+            if (!slot.IsEmpty && fate.IsOxygenCanister(slot.itemName)) count++;
+        return count;
+    }
+
+    static void SetLoop(AudioSource source, bool playing)
+    {
+        if (source == null || source.clip == null) return;
+        if (playing && !source.isPlaying) source.Play();
+        else if (!playing && source.isPlaying) source.Stop();
+    }
+
+    void UpdateLevelAudio()
+    {
+        if (uiAudio == null) return;
+        bool alive = fate.Oxygen > 0f && !exitDoor.IsDemoCompleted;
+        bool exploring = alive && !fate.IsPaused;
+        if (musicAudio != null) musicAudio.volume = currentMenu != null ? .045f : fate.Oxygen <= 25f ? .035f : .1f;
+        SetLoop(musicAudio, alive);
+        SetLoop(warningAudio, exploring && fate.Oxygen <= 25f);
+        SetLoop(tensionAudio, exploring && fate.Oxygen <= 25f);
+        bool threatening = exploring && threatState != BlobThreatUI.ThreatState.Clear;
+        SetLoop(threatAudio, threatening);
+        if (threatening && !wasThreatening && scareAudio != null)
+        {
+            scareAudio.Play();
+            scareUntil = Time.unscaledTime + 3f;
+        }
+        if (scareAudio != null && (!threatening || Time.unscaledTime >= scareUntil)) scareAudio.Stop();
+        if (!alive || threatState == BlobThreatUI.ThreatState.Clear) wasThreatening = false;
+        else if (threatening) wasThreatening = true;
+        int canisters = CountCanisters();
+        if (canisters > knownCanisters) PlayLevelSound(pickupClip, .45f);
+        knownCanisters = canisters;
+        if (exitDoor.IsOpen && !doorSoundPlayed)
+        {
+            doorSoundPlayed = true;
+            PlayLevelSound(doorClip, .45f);
+        }
+        if (exitDoor.IsDemoCompleted && !completedShown) PlayLevelSound(missionClip, .4f);
+        if (!alive && fate.Oxygen <= 0f && !failureSoundPlayed)
+        {
+            failureSoundPlayed = true;
+            uiAudio.Stop();
+            PlayLevelSound(gameOverClip, .8f);
+        }
+        else if (fate.Oxygen > 0f) failureSoundPlayed = false;
+        if (!fate.SpinUsed) heardSpin = false;
+        if (!exitDoor.IsOpen) doorSoundPlayed = false;
+        if (fate.SpinUsed && !heardSpin)
+        {
+            heardSpin = true;
+            StartCoroutine(PlayRouletteResult(fate.ActiveOutcome));
+        }
+    }
+
+    IEnumerator PlayRouletteResult(string outcome)
+    {
+        if (rouletteAudio != null && rouletteAudio.clip != null) rouletteAudio.Play();
+        float delay = rouletteAudio != null && rouletteAudio.clip != null ? Mathf.Min(1.8f, rouletteAudio.clip.length) : 0f;
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        if (fate.Oxygen <= 0f || exitDoor.IsDemoCompleted) yield break;
+        int index = System.Array.IndexOf(outcomes, outcome);
+        PlayLevelSound(index >= 0 && index < 4 ? positiveClip : negativeClip, .35f);
     }
 
     public void SetAlienThreat(BlobThreatUI.ThreatState state, Vector2 direction, bool showDirection)
