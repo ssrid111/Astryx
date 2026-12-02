@@ -116,8 +116,13 @@ public static class SwethaLevel2Builder
         }
         SetArray("cards", buttons); SetArray("faces", images); SetArray("cardLabels", labels);
         SetArray("patterns", new[] { "star", "orbit", "bolt", "flower", "waves", "diamond" }.Select(n => AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Level2/" + n + ".png")).ToArray());
-        var statusBar = Panel("Status Bar", puzzle, new Vector2(0, 240), new Vector2(1130, 50));
-        Set("statusLabel", Text("Game status", statusBar, "Choose two cards with the same pattern.", Vector2.zero, new Vector2(1080, 42), 21, true));
+        var statusBar = Panel("Status Bar", puzzle, new Vector2(0, 242), new Vector2(1130, 60));
+        foreach (var image in statusBar.GetComponentsInChildren<UImage>()) image.raycastTarget = false;
+        var statusLabel = Text("Game status", statusBar, "Choose two cards with the same pattern.", Vector2.zero, new Vector2(1082, 46), 25, true);
+        Stretch(statusLabel.rectTransform);
+        statusLabel.rectTransform.offsetMin = new Vector2(24, 7);
+        statusLabel.rectTransform.offsetMax = new Vector2(-24, -7);
+        Set("statusLabel", statusLabel);
         Set("closePuzzleButton", Button("Back to Room", puzzle, "BACK TO ROOM / ESC", new Vector2(0,-414), new Vector2(380,50), Purple));
         var roomHud = Rect("Room HUD", stage); Stretch(roomHud); Set("roomHud", roomHud.gameObject);
         var controls = RoomPrompt("Controls", roomHud, "WASD Move  /  E Interact", new Vector2(300, 40));

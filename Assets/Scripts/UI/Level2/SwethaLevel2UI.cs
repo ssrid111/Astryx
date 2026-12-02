@@ -123,7 +123,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             if (CanExplore) sharedInventoryBar.HandleSlotHotkeys(keyboard);
             RefreshOxygen();
         }
-        if (game.Tick(Time.deltaTime)) { statusLabel.text = "Try another pair. Remember what you saw."; Refresh(); FocusAvailable(); }
+        if (game.Tick(Time.deltaTime)) { statusLabel.text = "Try another pair. Remember what you saw."; Refresh(); RestorePuzzleFocus(); }
         int seconds = Mathf.FloorToInt(game.Elapsed);
         if (seconds != shownSeconds) { shownSeconds = seconds; timeLabel.text = FormatTime(seconds); }
     }
@@ -131,7 +131,8 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     public void OpenPuzzle()
     {
         if (!started) return;
-        puzzleOpen = true; Show(game.Complete ? complete : null); Refresh(); FocusAvailable();
+        puzzleOpen = true; Show(game.Complete ? complete : null); Refresh();
+        if (!game.Complete) closePuzzleButton.Select();
     }
     public void ClosePuzzle() { puzzleOpen = false; Show(null); Refresh(); openRouletteButton?.Select(); }
     public void OpenInventory()
@@ -139,7 +140,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         if (!started || UsesSharedInventory) return;
         Show(inventoryMenu); inventoryGrid.Refresh(); Refresh();
     }
-    public void CloseInventory() { Show(null); Refresh(); if (puzzleOpen) FocusAvailable(); else openRouletteButton?.Select(); }
+    public void CloseInventory() { Show(null); Refresh(); if (puzzleOpen) closePuzzleButton.Select(); else openRouletteButton?.Select(); }
     void LateUpdate()
     {
         if (pickupNotice != null && Time.unscaledTime >= noticeUntil)
@@ -166,10 +167,10 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             Show(complete);
         }
         Refresh();
-        if (result == MemoryMatchGame.Pick.Match) FocusAvailable();
+        if (result == MemoryMatchGame.Pick.Match) RestorePuzzleFocus();
     }
     public void OpenPause() { if (started) Show(pause); }
-    public void Resume() { if (started) { Show(null); Refresh(); if (puzzleOpen) FocusAvailable(); else openRouletteButton?.Select(); } }
+    public void Resume() { if (started) { Show(null); Refresh(); if (puzzleOpen) closePuzzleButton.Select(); else openRouletteButton?.Select(); } }
 
     void OpenRoulette()
     {
@@ -202,7 +203,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     public void Restart()
     {
         game.Reset(); shownSeconds = -1; started = true; puzzleOpen = true;
-        Show(null); statusLabel.text = "A fresh shuffle. Find all six pairs."; Refresh(); FocusAvailable();
+        Show(null); statusLabel.text = "A fresh shuffle. Find all six pairs."; Refresh(); closePuzzleButton.Select();
     }
     public void ReturnToMenu()
     {
@@ -277,10 +278,12 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             cards[i].interactable = !game.Complete && !game.Paused && !game.Resolving && !matched;
         }
     }
-    void FocusAvailable()
+    void RestorePuzzleFocus()
     {
-        if (EventSystem.current == null || game.Resolving || game.Paused || game.Complete) return;
-        foreach (var card in cards) if (card.interactable) { card.Select(); return; }
+        var selected = EventSystem.current?.currentSelectedGameObject;
+        if (selected == null ||
+            (selected.TryGetComponent<Button>(out var button) && !button.IsInteractable()))
+            closePuzzleButton.Select();
     }
     static string FormatTime(int seconds) => $"{seconds / 60:00}:{seconds % 60:00}";
 }
