@@ -15,7 +15,10 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private ExitDoor exitDoor;
     [SerializeField] private WallSequencePuzzle wallRiddle;
 
-    public string SavePath => Path.Combine(Application.persistentDataPath, "astryx-demo-save.json");
+    private const string DefaultSaveFileName = "astryx-demo-save.json";
+    [SerializeField] private string saveFileName = DefaultSaveFileName;
+    public string SavePath => Path.Combine(Application.persistentDataPath,
+        string.IsNullOrEmpty(saveFileName) ? DefaultSaveFileName : saveFileName);
 
     private void Start()
     {

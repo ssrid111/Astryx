@@ -48,7 +48,10 @@ public class FateSaveSystem : MonoBehaviour
     [SerializeField] private RoomProgressController room;
     [SerializeField] private OxygenCanister[]       canisters = new OxygenCanister[0];
 
-    public string SavePath => Path.Combine(Application.persistentDataPath, "astryx-fate-save.json");
+    private const string DefaultSaveFileName = "astryx-fate-save.json";
+    [SerializeField] private string saveFileName = DefaultSaveFileName;
+    public string SavePath => Path.Combine(Application.persistentDataPath,
+        string.IsNullOrEmpty(saveFileName) ? DefaultSaveFileName : saveFileName);
 
     private void Update()
     {

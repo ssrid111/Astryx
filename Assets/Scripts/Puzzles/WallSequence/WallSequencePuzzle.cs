@@ -36,6 +36,7 @@ public class WallSequencePuzzle : MonoBehaviour
     [SerializeField, Min(0.1f)] private float riddleReadDistance = 1.5f;
     [SerializeField] private AstryxUI         roomUI;
     [SerializeField] private TMP_Text         riddleBody;
+    [SerializeField] private TMP_Text         riddlePrompt;
     [SerializeField] private SpriteRenderer[] progressLights;
 
     [Header("Feel")]
@@ -172,11 +173,12 @@ public class WallSequencePuzzle : MonoBehaviour
 
     private void ReadRiddleOnInteract()
     {
-        if (Solved || roomUI == null || riddleInteractPoint == null || player == null || !Application.isFocused ||
-            Keyboard.current?.eKey.wasPressedThisFrame != true) return;
-
-        Vector2 offset = (Vector2)(player.transform.position - riddleInteractPoint.position);
-        if (offset.sqrMagnitude <= riddleReadDistance * riddleReadDistance) roomUI.OpenReadingPanel();
+        bool canRead = !Solved && roomUI != null && !roomUI.IsMenuOpen && riddleInteractPoint != null && player != null &&
+            ((Vector2)(player.transform.position - riddleInteractPoint.position)).sqrMagnitude <= riddleReadDistance * riddleReadDistance;
+        if (riddlePrompt != null && riddlePrompt.gameObject.activeSelf != canRead)
+            riddlePrompt.gameObject.SetActive(canRead);
+        if (canRead && Application.isFocused && Keyboard.current?.eKey.wasPressedThisFrame == true)
+            roomUI.OpenReadingPanel();
     }
 
     private void UpdateLights()
