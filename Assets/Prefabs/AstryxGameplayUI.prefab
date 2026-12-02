@@ -1913,7 +1913,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: 0, y: 94}
-  m_SizeDelta: {x: 662, y: 152}
+  m_SizeDelta: {x: 241, y: 152}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7100000079
 CanvasRenderer:
@@ -1965,6 +1965,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e074a011ec0c496f838b7c1f0b52d063, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryBar
+  slotLayout: {fileID: 7100000574}
   slots:
   - {fileID: 7100000097}
   - {fileID: 7100000106}
@@ -2026,10 +2027,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7100000078}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 656, y: 146}
+  m_SizeDelta: {x: -6, y: -6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7100000083
 CanvasRenderer:
@@ -14441,8 +14442,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
-    m_Left: 0
-    m_Right: 0
+    m_Left: 24
+    m_Right: 24
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 4

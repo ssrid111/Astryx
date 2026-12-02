@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 public sealed class InventoryBar : MonoBehaviour
 {
+    [SerializeField] HorizontalLayoutGroup slotLayout;
     [SerializeField] Button[] slots;
     [SerializeField] TMP_Text[] labels;
     [SerializeField] RawImage[] icons;
@@ -73,12 +74,15 @@ public sealed class InventoryBar : MonoBehaviour
     public void Refresh()
     {
         int reserved = cableInventory != null ? 1 : 0;
+        int visibleSlots = Mathf.Min(slots.Length, inventory.SlotCount + reserved);
+        float slotsWidth = 0f;
         for (int i = 0; i < slots.Length; i++)
         {
             int index = i - reserved;
-            bool visible = index < inventory.SlotCount;
+            bool visible = i < visibleSlots;
             slots[i].gameObject.SetActive(visible);
             if (!visible) continue;
+            slotsWidth += ((RectTransform)slots[i].transform).rect.width;
 
             if (index < 0)
             {
@@ -93,6 +97,12 @@ public sealed class InventoryBar : MonoBehaviour
             DrawSlot(i, label, isCanister ? canisterIcon : item.itemName == PlayerInventory.RepairCableItem
                 ? cableIcon : item.itemName == componentName ? componentIcon : null, item.isLocked);
         }
+
+        if (slotLayout == null) return;
+        float width = slotsWidth + slotLayout.padding.horizontal + Mathf.Max(0, visibleSlots - 1) * slotLayout.spacing;
+        var bar = (RectTransform)transform;
+        if (!Mathf.Approximately(bar.rect.width, width))
+            bar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
     }
 
     void DrawSlot(int index, string label, Texture2D texture, bool locked)

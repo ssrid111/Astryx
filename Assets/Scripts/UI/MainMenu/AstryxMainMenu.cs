@@ -1,10 +1,12 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.UIElements;
+using UnityEngine.UI;
 
-[RequireComponent(typeof(UIDocument))]
 public sealed class AstryxMainMenu : MonoBehaviour
 {
     [SerializeField] string gameplayScene = AstryxSceneFlow.LevelOne;
@@ -12,42 +14,103 @@ public sealed class AstryxMainMenu : MonoBehaviour
     [Tooltip("Turn off to let the team's scene loader handle Start Mission through the event below.")]
     [SerializeField] bool useBuiltInSceneLoader = true;
     [SerializeField] UnityEvent startMissionRequested = new UnityEvent();
+
+    [SerializeField] CanvasGroup home;
+    [SerializeField] GameObject modal;
+    [SerializeField] Button startButton, levelOneButton, levelTwoButton, backButton;
+    [SerializeField] TMP_Text startLabel, homeStatus, modalStatus, volumeLabel, motionLabel;
+    [SerializeField] Slider volumeSlider;
+    [SerializeField] RectTransform astronautArt;
+    [SerializeField] EventSystem eventSystem;
+
     const string VolumeKey = "Astryx.Menu.MasterVolume";
     const string MotionKey = "Astryx.Menu.ReduceMotion";
-    AstryxMainMenuView view;
-    bool loading;
-    UIDocument document;
+
+    GameObject currentPage, returnFocus;
+    Vector2 astronautPosition;
+    string startText;
+    bool loading, reducedMotion;
+    float motionPhase;
+
+    void Awake()
+    {
+        astronautPosition = astronautArt.anchoredPosition;
+        startText = startLabel.text;
+    }
 
     void OnEnable()
     {
-        document = GetComponent<UIDocument>();
-        if (document.visualTreeAsset == null || document.panelSettings == null)
-        {
-            Debug.LogError("Assign the Astryx main menu UXML and Panel Settings to the UIDocument.", this);
-            return;
-        }
-        // Rebuild on enable so callbacks cannot accumulate after disabling/re-enabling.
-        document.rootVisualElement.Clear();
-        document.visualTreeAsset.CloneTree(document.rootVisualElement);
-        document.rootVisualElement[0].style.flexGrow = 1;
         loading = false;
         Time.timeScale = 1f;
         AudioListener.pause = false;
         AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, AudioListener.volume));
-        view = new AstryxMainMenuView(document.rootVisualElement, StartMission, Quit,
-            SetVolume, AudioListener.volume, () => LoadMission(levelTwoScene),
-            PlayerPrefs.GetInt(MotionKey, 0) == 1, SetReducedMotion);
+        volumeSlider.SetValueWithoutNotify(AudioListener.volume * 100f);
+        volumeLabel.text = $"{volumeSlider.value:0}%";
+        reducedMotion = PlayerPrefs.GetInt(MotionKey, 0) == 1;
+        UpdateMotionLabel();
+        SetLoading(false);
     }
-    void OnDisable() { PlayerPrefs.Save(); view?.Dispose(); view = null; }
-    void SetVolume(float volume)
+
+    void Update()
     {
-        AudioListener.volume = Mathf.Clamp01(volume);
+        if (currentPage != null && (Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
+            Gamepad.current?.buttonEast.wasPressedThisFrame == true))
+            Back();
+
+        if (reducedMotion || currentPage != null) return;
+        motionPhase += Time.unscaledDeltaTime;
+        astronautArt.anchoredPosition = astronautPosition + Vector2.up * (Mathf.Sin(motionPhase) * 7f);
+    }
+
+    public void OpenPage(GameObject page)
+    {
+        if (loading || page == null || page == currentPage) return;
+        if (currentPage == null)
+            returnFocus = eventSystem.currentSelectedGameObject;
+        else
+            currentPage.SetActive(false);
+
+        currentPage = page;
+        modalStatus.text = "";
+        home.interactable = home.blocksRaycasts = false;
+        modal.SetActive(true);
+        currentPage.SetActive(true);
+        var first = page.GetComponentInChildren<Selectable>();
+        (first != null ? first : backButton).Select();
+    }
+
+    public void Back()
+    {
+        if (loading || currentPage == null) return;
+        currentPage.SetActive(false);
+        currentPage = null;
+        modal.SetActive(false);
+        home.interactable = home.blocksRaycasts = true;
+        eventSystem.SetSelectedGameObject(returnFocus != null ? returnFocus : startButton.gameObject);
+    }
+
+    public void SetVolume(float percent)
+    {
+        AudioListener.volume = Mathf.Clamp01(percent / 100f);
+        volumeLabel.text = $"{AudioListener.volume * 100f:0}%";
         PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume);
     }
-    void SetReducedMotion(bool reduced) => PlayerPrefs.SetInt(MotionKey, reduced ? 1 : 0);
+
+    public void ToggleReducedMotion()
+    {
+        reducedMotion = !reducedMotion;
+        PlayerPrefs.SetInt(MotionKey, reducedMotion ? 1 : 0);
+        if (reducedMotion) astronautArt.anchoredPosition = astronautPosition;
+        UpdateMotionLabel();
+    }
+
+    void UpdateMotionLabel() => motionLabel.text = reducedMotion ? "Reduce menu motion: On" : "Reduce menu motion: Off";
+
+    void OnDisable() => PlayerPrefs.Save();
     void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); }
     void OnApplicationQuit() => PlayerPrefs.Save();
-    void StartMission()
+
+    public void StartMission()
     {
         if (!useBuiltInSceneLoader)
         {
@@ -56,36 +119,53 @@ public sealed class AstryxMainMenu : MonoBehaviour
         }
         LoadMission(gameplayScene);
     }
+
+    public void StartLevelTwo() => LoadMission(levelTwoScene);
+
     void LoadMission(string scene)
     {
         if (loading) return;
         if (string.IsNullOrWhiteSpace(scene) || !Application.CanStreamedLevelBeLoaded(scene))
         {
-            view.ShowStatus("The mission is not available yet. Please return after the game is set up.");
-            Debug.LogWarning("Add the configured gameplay scene to the active Build Profile scene list: " + scene, this);
+            ShowStatus("This mission is unavailable.");
+            Debug.LogWarning($"Add {scene} to the active Build Profile scene list.", this);
             return;
         }
+
         try
         {
-            loading = true;
             PlayerPrefs.Save();
-            view.SetStarting(true);
-            var operation = SceneManager.LoadSceneAsync(scene);
-            if (operation == null) throw new InvalidOperationException("No scene load operation was created.");
+            SetLoading(true);
+            ShowStatus("Launching mission…");
+            if (SceneManager.LoadSceneAsync(scene) == null)
+                throw new InvalidOperationException("No scene load operation was created.");
         }
         catch (Exception error)
         {
-            loading = false;
-            view.SetStarting(false);
-            view.ShowStatus("The mission could not start. Please try again.");
+            SetLoading(false);
+            ShowStatus("The mission could not start. Please try again.");
             Debug.LogException(error, this);
         }
     }
-    void Quit()
+
+    void ShowStatus(string text)
     {
-        if (Application.isEditor) { view.ShowStatus("Quit closes the game in a standalone build."); return; }
-        if (Application.platform == RuntimePlatform.WebGLPlayer)
-        { view.ShowStatus("You can close this browser tab to leave the game."); return; }
-        Application.Quit();
+        var label = currentPage == null ? homeStatus : modalStatus;
+        label.text = text;
+    }
+
+    void SetLoading(bool value)
+    {
+        loading = value;
+        home.interactable = !value && currentPage == null;
+        levelOneButton.interactable = levelTwoButton.interactable = backButton.interactable = !value;
+        startLabel.text = value ? "LAUNCHING…" : startText;
+    }
+
+    public void Quit()
+    {
+        if (Application.isEditor) ShowStatus("Quit closes the game in a standalone build.");
+        else if (Application.platform == RuntimePlatform.WebGLPlayer) ShowStatus("Close this browser tab to leave the game.");
+        else Application.Quit();
     }
 }

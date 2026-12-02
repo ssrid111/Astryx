@@ -5,7 +5,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
 using UButton = UnityEngine.UI.Button;
 using UImage = UnityEngine.UI.Image;
 
@@ -38,8 +37,8 @@ public static class SwethaLevel2Builder
     public static void UpgradeRoomInventory() => BuildScenes(true);
     static void BuildScenes(bool upgrade)
     {
-        if (!upgrade && (AssetDatabase.LoadAssetAtPath<SceneAsset>(Destination) != null || AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuPath) != null))
-            throw new System.InvalidOperationException("The Level 2 or main menu scene already exists. Open the existing scene; no assets were replaced.");
+        if (!upgrade && AssetDatabase.LoadAssetAtPath<SceneAsset>(Destination) != null)
+            throw new System.InvalidOperationException("The Level 2 scene already exists. Open the existing scene.");
         ImportArt();
         if (upgrade)
         {
@@ -172,7 +171,6 @@ public static class SwethaLevel2Builder
         Set("confirmRestartButton", Button("Confirm Restart", confirm, "RESTART", new Vector2(180, -145), new Vector2(320, 64), Purple));
         serialized.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.SaveScene(scene, Destination);
-        if (!upgrade) CreateMenuScene();
         ConfigureBuildScenes();
         EditorSceneManager.OpenScene(MenuPath, OpenSceneMode.Single);
         Debug.Log("LEVEL2 BUILD COMPLETE: room exploration, popup puzzle and live inventory grid wired. Original Level1 preserved.");
@@ -284,15 +282,6 @@ public static class SwethaLevel2Builder
             importer.SaveAndReimport();
         }
         cardSurface=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/UI/Level2/card-panel.png");
-    }
-    static void CreateMenuScene()
-    {
-        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        var panel=ScriptableObject.CreateInstance<PanelSettings>();panel.scaleMode=PanelScaleMode.ScaleWithScreenSize;panel.referenceResolution=new Vector2Int(1600,900);panel.match=.5f;
-        AssetDatabase.CreateAsset(panel,"Assets/Settings/AstryxMainMenuPanel.asset");
-        var obj=new GameObject("Astryx Main Menu");obj.SetActive(false);var doc=obj.AddComponent<UIDocument>();doc.panelSettings=panel;doc.visualTreeAsset=AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/Scripts/Runtime/MainMenu/AstryxMainMenu.uxml");obj.AddComponent<AstryxMainMenu>();obj.SetActive(true);
-        var camera=new GameObject("Menu Camera").AddComponent<Camera>();camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.44f,.54f,.78f);camera.gameObject.AddComponent<AudioListener>();
-        EditorSceneManager.SaveScene(scene,MenuPath);
     }
     static void ConfigureBuildScenes()
     {
