@@ -39,11 +39,13 @@ public sealed class AstryxUI : MonoBehaviour
     public bool IsMenuOpen=>currentMenu!=null;
     public void OpenExternalMenu(GameObject panel)=>Show(panel);
 
-    [Header("Optional level audio (assigned only in Levels 4 and 5)")]
+    [Header("Optional scene audio")]
     [SerializeField] AudioSource uiAudio, musicAudio, warningAudio, tensionAudio, threatAudio, scareAudio, rouletteAudio;
     [SerializeField] AudioClip clickClip, menuClip, announcementClip, positiveClip, negativeClip;
     [SerializeField] AudioClip pickupClip, oxygenUseClip, doorClip, missionClip, gameOverClip;
-    bool heardSpin, failureSoundPlayed, doorSoundPlayed, audioInitialized;
+    [SerializeField] AudioClip repairClip;
+    [SerializeField] bool trackRepairCableAudio;
+    bool heardSpin, failureSoundPlayed, doorSoundPlayed, audioInitialized, completionSoundPlayed, repairSoundPlayed, heardCable;
     int knownCanisters;
     float nextClick, nextMenuSound, scareUntil;
     bool wasThreatening;
@@ -83,12 +85,34 @@ public sealed class AstryxUI : MonoBehaviour
     {
         inventoryBar.Bind(inventory, fate, reserveRepairCableSlot ? playerInventory : null, () => currentMenu == null, Show,
             () => { PlayLevelSound(oxygenUseClip, .5f); Refresh(); }, PlayClick);
-        heardSpin = fate.SpinUsed;
-        knownCanisters = CountCanisters();
-        doorSoundPlayed = exitDoor.IsOpen;
-        audioInitialized = true;
+        InitializeLevelAudio();
         OpenBrief();
         Refresh();
+    }
+
+    // Level 2 delegates audio here while retaining its own room/puzzle UI controller.
+    public void InitializeLevelAudio()
+    {
+        if (outcomes == null)
+        {
+            outcomes = (string[])DefaultOutcomes.Clone();
+            outcomes[outcomes.Length - 1] = fate.FinalRouletteOutcome;
+        }
+        heardSpin = fate.SpinUsed;
+        knownCanisters = CountCanisters();
+        doorSoundPlayed = exitDoor != null && exitDoor.IsOpen;
+        repairSoundPlayed = repairPanel != null && repairPanel.IsRepaired;
+        heardCable = playerInventory != null && playerInventory.HasRepairCable;
+        audioInitialized = true;
+    }
+
+    public void PlayOxygenUseAudio() => PlayLevelSound(oxygenUseClip, .5f);
+
+    public void PlayMenuAudio(bool missionBrief = false)
+    {
+        if (!audioInitialized || Time.unscaledTime < nextMenuSound) return;
+        nextMenuSound = Time.unscaledTime + .6f;
+        PlayLevelSound(missionBrief ? announcementClip : menuClip, missionBrief ? .4f : .12f);
     }
 
     void LateUpdate()
@@ -213,7 +237,13 @@ public sealed class AstryxUI : MonoBehaviour
     void OnDisable()
     {
         ReleaseAcknowledgmentPause();
+        StopLevelAudio();
+    }
+
+    public void StopLevelAudio()
+    {
         StopAllCoroutines();
+        AstryxSceneFlow.SetBackgroundMusic(musicAudio, false);
         foreach (var source in new[] { uiAudio, musicAudio, warningAudio, tensionAudio, threatAudio, scareAudio, rouletteAudio })
             if (source != null) source.Stop();
     }
@@ -251,11 +281,7 @@ public sealed class AstryxUI : MonoBehaviour
     {
         bool acknowledging = acknowledgmentTimeScale.HasValue;
         if (acknowledging && menu != acknowledgmentPanel) return;
-        if (audioInitialized && menu != currentMenu && Time.unscaledTime >= nextMenuSound)
-        {
-            nextMenuSound = Time.unscaledTime + .6f;
-            PlayLevelSound(menu == brief ? announcementClip : menuClip, menu == brief ? .4f : .12f);
-        }
+        if (menu != currentMenu) PlayMenuAudio(menu == brief);
         if (currentMenu != null) currentMenu.SetActive(false);
         currentMenu = menu;
         bool reading = ReadingPanelOpen;
@@ -334,13 +360,15 @@ public sealed class AstryxUI : MonoBehaviour
         else if (!playing && source.isPlaying) source.Stop();
     }
 
-    void UpdateLevelAudio()
+    void UpdateLevelAudio() => RefreshLevelAudio(currentMenu != null, exitDoor.IsDemoCompleted);
+
+    public void RefreshLevelAudio(bool menuOpen, bool completed)
     {
         if (uiAudio == null) return;
-        bool alive = fate.Oxygen > 0f && !exitDoor.IsDemoCompleted;
+        bool alive = fate.Oxygen > 0f && !completed;
         bool exploring = alive && !fate.IsPaused;
-        if (musicAudio != null) musicAudio.volume = currentMenu != null ? .045f : fate.Oxygen <= 25f ? .035f : .1f;
-        SetLoop(musicAudio, alive);
+        if (musicAudio != null) musicAudio.volume = menuOpen ? .045f : fate.Oxygen <= 25f ? .035f : .1f;
+        AstryxSceneFlow.SetBackgroundMusic(musicAudio, alive);
         SetLoop(warningAudio, exploring && fate.Oxygen <= 25f);
         SetLoop(tensionAudio, exploring && fate.Oxygen <= 25f);
         bool threatening = exploring && threatState != BlobThreatUI.ThreatState.Clear;
@@ -361,7 +389,18 @@ public sealed class AstryxUI : MonoBehaviour
             doorSoundPlayed = true;
             PlayLevelSound(doorClip, .45f);
         }
-        if (exitDoor.IsDemoCompleted && !completedShown) PlayLevelSound(missionClip, .4f);
+        if (completed && !completionSoundPlayed)
+        {
+            completionSoundPlayed = true;
+            PlayLevelSound(missionClip, .4f);
+        }
+        else if (!completed) completionSoundPlayed = false;
+        bool repaired = repairPanel != null && repairPanel.IsRepaired;
+        if (repaired && !repairSoundPlayed) PlayLevelSound(repairClip, .5f);
+        repairSoundPlayed = repaired;
+        bool hasCable = playerInventory != null && playerInventory.HasRepairCable;
+        if (trackRepairCableAudio && hasCable && !heardCable) PlayLevelSound(pickupClip, .45f);
+        heardCable = hasCable;
         if (!alive && fate.Oxygen <= 0f && !failureSoundPlayed)
         {
             failureSoundPlayed = true;

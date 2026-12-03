@@ -16,6 +16,28 @@ public sealed class AstryxSceneFlow : MonoBehaviour
     [SerializeField] AudioSource transitionAudio;
     bool loading;
 
+    static AudioClip lastMusicClip;
+    static float lastMusicPosition;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetMusicPosition() { lastMusicClip = null; lastMusicPosition = 0f; }
+
+    public static void SetBackgroundMusic(AudioSource source, bool playing)
+    {
+        if (source == null || source.clip == null) return;
+        if (playing && !source.isPlaying)
+        {
+            if (lastMusicClip == source.clip && lastMusicPosition < source.clip.length)
+                source.time = lastMusicPosition;
+            source.Play();
+        }
+        else if (!playing && source.isPlaying)
+        {
+            lastMusicClip = source.clip;
+            lastMusicPosition = source.time;
+            source.Stop();
+        }
+    }
+
     void Start()
     {
         if (nextLevelButton != null)

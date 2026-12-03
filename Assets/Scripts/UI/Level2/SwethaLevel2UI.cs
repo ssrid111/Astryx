@@ -50,6 +50,12 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         ("REDUCED VISION", "Visibility drops temporarily."),
         (FateEffectController.GhostEncounter, "A ghost has entered the room. Keep your distance to avoid extra oxygen drain.")
     };
+    [Header("Scene audio")]
+    [SerializeField] AstryxUI levelAudio;
+    [SerializeField] AstryxSceneFlow audioSceneFlow;
+    [SerializeField] AudioSource puzzleAudio;
+    [SerializeField] AudioClip matchClip, mismatchClip, solvedClip;
+    float nextMatchSound, nextMismatchSound;
     MemoryMatchGame game;
     Collider2D playerCollider, repairTableCollider;
     bool started;
@@ -109,7 +115,10 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     void Start()
     {
         if (!UsesSharedInventory) return;
-        sharedInventoryBar.Bind(inventory, oxygen, null, () => CanExplore, ShowInventoryPopup, RefreshOxygen);
+        levelAudio?.InitializeLevelAudio();
+        levelAudio?.PlayMenuAudio(true);
+        sharedInventoryBar.Bind(inventory, oxygen, null, () => CanExplore, ShowInventoryPopup,
+            () => { levelAudio?.PlayOxygenUseAudio(); RefreshOxygen(); }, () => levelAudio?.PlayClick());
         RefreshOxygen();
     }
 
@@ -118,10 +127,10 @@ public sealed class SwethaLevel2UI : MonoBehaviour
         Show(popup);
         if (popup == null) openRouletteButton?.Select();
     }
-    static void Bind(Button button, UnityEngine.Events.UnityAction action)
+    void Bind(Button button, UnityEngine.Events.UnityAction action)
     {
         button.onClick = new Button.ButtonClickedEvent();
-        button.onClick.AddListener(action);
+        button.onClick.AddListener(() => { levelAudio?.PlayClick(); action(); });
     }
     void Update()
     {
@@ -230,6 +239,16 @@ public sealed class SwethaLevel2UI : MonoBehaviour
     {
         var result = game.Choose(index);
         if (result == MemoryMatchGame.Pick.Ignored) return;
+        if (result == MemoryMatchGame.Pick.Match && Time.unscaledTime >= nextMatchSound)
+        {
+            PlayPuzzleSound(matchClip);
+            nextMatchSound = Time.unscaledTime + (matchClip != null ? matchClip.length : .5f);
+        }
+        if (result == MemoryMatchGame.Pick.Mismatch && Time.unscaledTime >= nextMismatchSound)
+        {
+            PlayPuzzleSound(mismatchClip);
+            nextMismatchSound = Time.unscaledTime + (mismatchClip != null ? mismatchClip.length : .5f);
+        }
         statusLabel.text = result == MemoryMatchGame.Pick.First ? "Now choose a second card."
             : result == MemoryMatchGame.Pick.Mismatch ? "Different patterns. Look closely before they turn back."
             : result == MemoryMatchGame.Pick.Completed ? "All six pairs found!" : "A match! Keep going.";
@@ -237,6 +256,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             statusLabel.text = $"Circuit {game.Pairs} of 6 reconnected.";
         if (result == MemoryMatchGame.Pick.Completed)
         {
+            PlayPuzzleSound(solvedClip);
             string restored = UsesRepairTable ? "The power cell is online." : "The pattern terminal is restored.";
             summaryLabel.text = $"All 6 pairs matched\n{game.Moves} moves  /  {FormatTime(Mathf.FloorToInt(game.Elapsed))}\n{restored}";
             exitDoor.Open();
@@ -317,11 +337,14 @@ public sealed class SwethaLevel2UI : MonoBehaviour
 
     void ContinueToLevelThree()
     {
-        if (ExitReached && !AstryxSceneFlow.Load(AstryxSceneFlow.LevelThree))
+        if (!ExitReached) return;
+        if (audioSceneFlow != null) audioSceneFlow.ContinueToNextLevel();
+        else if (!AstryxSceneFlow.Load(AstryxSceneFlow.LevelThree))
             Debug.LogError("Level 3 is unavailable in the active scene list.", this);
     }
     void Show(GameObject popup)
     {
+        if (popup != currentPopup) levelAudio?.PlayMenuAudio(popup == brief);
         currentPopup = popup;
         bool rouletteOpen = roulette != null && popup == roulette;
         if (roulette != null)
@@ -356,6 +379,7 @@ public sealed class SwethaLevel2UI : MonoBehaviour
 
     void RefreshOxygen()
     {
+        levelAudio?.RefreshLevelAudio(!started || currentPopup != null || puzzleOpen, ExitReached);
         oxygenMeter.Show(oxygen.Oxygen);
         if (fateStatus != null)
             fateStatus.text = oxygen.EquipmentFailed ? "Equipment failure"
@@ -393,5 +417,16 @@ public sealed class SwethaLevel2UI : MonoBehaviour
             (selected.TryGetComponent<Button>(out var button) && !button.IsInteractable()))
             closePuzzleButton.Select();
     }
+    void PlayPuzzleSound(AudioClip clip)
+    {
+        if (puzzleAudio != null && clip != null) puzzleAudio.PlayOneShot(clip, .5f);
+    }
+
+    void OnDisable()
+    {
+        levelAudio?.StopLevelAudio();
+        if (puzzleAudio != null) puzzleAudio.Stop();
+    }
+
     static string FormatTime(int seconds) => $"{seconds / 60:00}:{seconds % 60:00}";
 }
