@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -22,6 +23,11 @@ public sealed class AstryxMainMenu : MonoBehaviour
     [SerializeField] Slider volumeSlider;
     [SerializeField] RectTransform astronautArt;
     [SerializeField] EventSystem eventSystem;
+
+    [Header("Scene audio")]
+    [SerializeField] AudioSource musicAudio, uiAudio, transitionAudio;
+    [SerializeField] AudioClip clickClip, pageClip;
+    float nextClick, nextPageSound;
 
     const string VolumeKey = "Astryx.Menu.MasterVolume";
     const string MotionKey = "Astryx.Menu.ReduceMotion";
@@ -49,6 +55,7 @@ public sealed class AstryxMainMenu : MonoBehaviour
         reducedMotion = PlayerPrefs.GetInt(MotionKey, 0) == 1;
         UpdateMotionLabel();
         SetLoading(false);
+        AstryxSceneFlow.SetBackgroundMusic(musicAudio, true);
     }
 
     void Update()
@@ -70,6 +77,7 @@ public sealed class AstryxMainMenu : MonoBehaviour
         else
             currentPage.SetActive(false);
 
+        PlayPageSound();
         currentPage = page;
         modalStatus.text = "";
         home.interactable = home.blocksRaycasts = false;
@@ -82,6 +90,7 @@ public sealed class AstryxMainMenu : MonoBehaviour
     public void Back()
     {
         if (loading || currentPage == null) return;
+        PlayPageSound();
         currentPage.SetActive(false);
         currentPage = null;
         modal.SetActive(false);
@@ -106,7 +115,13 @@ public sealed class AstryxMainMenu : MonoBehaviour
 
     void UpdateMotionLabel() => motionLabel.text = reducedMotion ? "Reduce menu motion: On" : "Reduce menu motion: Off";
 
-    void OnDisable() => PlayerPrefs.Save();
+    void OnDisable()
+    {
+        PlayerPrefs.Save();
+        AstryxSceneFlow.SetBackgroundMusic(musicAudio, false);
+        if (uiAudio != null) uiAudio.Stop();
+        if (transitionAudio != null) transitionAudio.Stop();
+    }
     void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); }
     void OnApplicationQuit() => PlayerPrefs.Save();
 
@@ -135,6 +150,29 @@ public sealed class AstryxMainMenu : MonoBehaviour
             PlayerPrefs.Save();
             SetLoading(true);
             ShowStatus("Launching mission…");
+            if (transitionAudio != null && transitionAudio.clip != null)
+                StartCoroutine(LoadWithAudio(scene));
+            else LoadScene(scene);
+        }
+        catch (Exception error)
+        {
+            SetLoading(false);
+            ShowStatus("The mission could not start. Please try again.");
+            Debug.LogException(error, this);
+        }
+    }
+
+    IEnumerator LoadWithAudio(string scene)
+    {
+        transitionAudio.Play();
+        yield return new WaitForSecondsRealtime(Mathf.Min(.6f, transitionAudio.clip.length));
+        LoadScene(scene);
+    }
+
+    void LoadScene(string scene)
+    {
+        try
+        {
             if (SceneManager.LoadSceneAsync(scene) == null)
                 throw new InvalidOperationException("No scene load operation was created.");
         }
@@ -144,6 +182,20 @@ public sealed class AstryxMainMenu : MonoBehaviour
             ShowStatus("The mission could not start. Please try again.");
             Debug.LogException(error, this);
         }
+    }
+
+    public void PlayClick()
+    {
+        if (uiAudio == null || clickClip == null || Time.unscaledTime < nextClick) return;
+        nextClick = Time.unscaledTime + .2f;
+        uiAudio.PlayOneShot(clickClip, .2f);
+    }
+
+    void PlayPageSound()
+    {
+        if (uiAudio == null || pageClip == null || Time.unscaledTime < nextPageSound) return;
+        nextPageSound = Time.unscaledTime + .6f;
+        uiAudio.PlayOneShot(pageClip, .12f);
     }
 
     void ShowStatus(string text)

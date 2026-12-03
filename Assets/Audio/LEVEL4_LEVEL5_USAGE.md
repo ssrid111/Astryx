@@ -34,6 +34,6 @@ Audio is assigned in the saved `Level4`, `Level4 Distress Beacon`, `Level5`, and
 - Long alarm clips loop on their own channel rather than restarting every frame or every three seconds.
 - Menus stop danger/ambient loops; music remains quieter in menus. Station ambience is allowed only inside the corresponding puzzle popup and stops when it closes.
 - UI clicks, mirror turns, laser shots, signal success and frequency alignment are throttled to prevent overlapping copies during rapid input.
-- Every new audio reference is optional in the existing scripts. Levels 1–3 and the shared gameplay UI prefab are unchanged.
+- Every new audio reference is optional in the existing scripts. The same setup now extends to the menu and active Levels 1–3; see `WHOLE_GAME_USAGE.md`. The shared gameplay UI prefab is retained.
 - The original Rahaf WAV files remain in the repository. No existing audio bytes were edited or deleted.
 - The menu's master volume continues to control all channels through `AudioListener.volume`.

@@ -1139,6 +1139,8 @@ MonoBehaviour:
   doorClip: {fileID: 8300000, guid: 5942575022f43f743b405dc1a90e9b92, type: 3}
   missionClip: {fileID: 8300000, guid: 383a531a828609c459acbbf4813f6088, type: 3}
   gameOverClip: {fileID: 8300000, guid: 689c95ca66f8ccb48af24cb8b067aa5c, type: 3}
+  repairClip: {fileID: 0}
+  trackRepairCableAudio: 0
 --- !u!114 &428123868
 MonoBehaviour:
   m_ObjectHideFlags: 0

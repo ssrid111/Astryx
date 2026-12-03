@@ -59,6 +59,7 @@ public class WallSequencePuzzle : MonoBehaviour
     private WallSequence sequence;
     private readonly System.Random random = new System.Random();
     private bool shuffling;
+    private float nextCorrectSound, nextWrongSound;
     private string plainRiddle, hintedRiddle;
     private bool hintDisplayed;
 
@@ -162,7 +163,18 @@ public class WallSequencePuzzle : MonoBehaviour
 
     private void Play(AudioClip clip)
     {
-        if (audioSource != null && clip != null) audioSource.PlayOneShot(clip);
+        if (audioSource == null || clip == null) return;
+        if (clip == correctClip)
+        {
+            if (Time.unscaledTime < nextCorrectSound) return;
+            nextCorrectSound = Time.unscaledTime + clip.length;
+        }
+        if (clip == wrongClip)
+        {
+            if (Time.unscaledTime < nextWrongSound) return;
+            nextWrongSound = Time.unscaledTime + clip.length;
+        }
+        audioSource.PlayOneShot(clip);
     }
 
     private void FlashAll(Color color, float seconds)
